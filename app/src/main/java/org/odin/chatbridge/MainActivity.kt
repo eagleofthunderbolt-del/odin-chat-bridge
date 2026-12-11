@@ -22,6 +22,8 @@ import org.odin.chatbridge.background.BackgroundWorkScheduler
 import org.odin.chatbridge.notifications.BackgroundTaskNotifier
 import org.odin.chatbridge.signal.SignalNoiseEngine
 import org.odin.chatbridge.signal.SignalInboxStore
+import org.odin.chatbridge.signal.SignalChangeDetector
+import org.odin.chatbridge.signal.SignalChangeType
 
 /**
  * User-controlled review and handoff screen.
@@ -309,8 +311,15 @@ class MainActivity : Activity() {
                 .setPositiveButton("Close", null).show()
             return
         }
-        val labels = items.take(30).map {
-            "${it.category} • ${it.score}/20 • ${(it.confidence * 100).toInt()}% confidence\n${it.summary}"
+        val changes = SignalChangeDetector.analyze(items)
+        val labels = items.take(30).map { item ->
+            val marker = when (changes[item.id]?.type) {
+                SignalChangeType.CONFLICT -> " • POTENTIAL CONFLICT"
+                SignalChangeType.CHANGED -> " • CHANGED"
+                SignalChangeType.UNCHANGED -> " • REPEATED"
+                else -> " • NEW"
+            }
+            "${item.category}$marker • ${item.score}/20 • ${(item.confidence * 100).toInt()}% confidence\n${item.summary}"
         }.toTypedArray()
         AlertDialog.Builder(this).setTitle("Signal inbox (${items.size})")
             .setItems(labels) { _, index ->
@@ -328,7 +337,30 @@ class MainActivity : Activity() {
                     }
                     .setPositiveButton("Close", null).show()
             }
+            .setNeutralButton("Dismissed (${SignalInboxStore.allDismissed(this).size})") { _, _ -> showDismissedSignals() }
             .setPositiveButton("Close", null).show()
+    }
+
+    private fun showDismissedSignals() {
+        val dismissed = SignalInboxStore.allDismissed(this)
+        if (dismissed.isEmpty()) {
+            AlertDialog.Builder(this).setTitle("Dismissed signals")
+                .setMessage("Nothing has been dismissed.")
+                .setPositiveButton("Close", null).show()
+            return
+        }
+        val labels = dismissed.take(50).map { "${it.category} • ${it.summary}" }.toTypedArray()
+        AlertDialog.Builder(this).setTitle("Dismissed signals (${dismissed.size})")
+            .setItems(labels) { _, index ->
+                val item = dismissed[index]
+                AlertDialog.Builder(this).setTitle(item.category.name)
+                    .setMessage(item.summary + "\n\nOriginal evidence:\n" + item.evidence.originalText)
+                    .setNegativeButton("Close", null)
+                    .setPositiveButton("Restore to inbox") { _, _ ->
+                        SignalInboxStore.update(this, item.copy(dismissed = false))
+                        showSignalInbox()
+                    }.show()
+            }.setPositiveButton("Close", null).show()
     }
 
     private fun showBackgroundTaskManager() {
