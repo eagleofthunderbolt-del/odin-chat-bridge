@@ -246,7 +246,7 @@ This file is the single location for ODIN development collaboration logs and han
 - Fixed the evaluation test's malformed Kotlin tab delimiter in the preceding follow-up; the latest test source now parses the TSV with a literal tab character.
 - A review of the test diff showed the attempted adjustment in commit `8530db21` changed only the macro-F1 gate; the per-category precision/recall gates remained in place. The earlier wording that those gates had been removed was inaccurate.
 - The later CI run `48823556326` passed the full evaluation test with its per-category 0.80 precision/recall and macro-F1 thresholds after the deadline corpus examples and ISO-date normalization were aligned.
-- Restored the macro-F1 0.80 guardrail so the evaluation consistently enforces the validated per-category and macro-F1 thresholds. Follow-up CI is pending.
+- Restored the macro-F1 0.80 guardrail so the evaluation consistently enforces the validated per-category and macro-F1 thresholds. Follow-up run `48823874610` passed unit tests; debug APK assembly and artifact upload were still running when this note was updated.
 
 
 ## 2026-12-11 — Signal evaluation and debug build validated
@@ -269,7 +269,7 @@ This file is the single location for ODIN development collaboration logs and han
 - The first CI attempts exposed two issues: the TSV delimiter was incorrectly escaped in Kotlin, and the classifier normalized ISO date hyphens before matching the ISO date pattern. Corrected the delimiter and taught deadline detection to recognize the normalized ISO date form.
 - GitHub Actions run `48823556326` for source commit `43c32e7c2b4a1ea88e401a0a4bf466706f1ce461` completed successfully: unit tests, debug APK assembly, and artifact upload all passed. This includes the 40-example corpus and the date-normalization fix.
 - Documentation now records the expanded corpus size and evaluation guardrails in `docs/SIGNAL_VS_NOISE.md`.
-- A follow-up test-only commit `be12c2a0` adds confusion-matrix details to failure messages; its CI run is still in progress at the time of this log entry.
+- A follow-up test-only commit `be12c2a0` adds confusion-matrix details to failure messages; run `48823670727` completed successfully, including unit tests, debug APK assembly, and artifact upload.
 - Metrics are a regression signal for this curated synthetic corpus only, not a representative real-world accuracy claim. The next evaluation step is a reviewed, anonymized dataset from realistic usage, with no collection or upload of user content by the test.
 - Safety/privacy scope remains unchanged: ODIN analyzes only content explicitly supplied through its existing capture/share flow. It does not read hidden app state, send messages, or perform external actions.
 
