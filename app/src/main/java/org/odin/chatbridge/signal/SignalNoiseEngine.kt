@@ -50,7 +50,9 @@ class SignalNoiseEngine {
             val normalized = normalize(original)
             val category = classify(normalized, original.endsWith('?'))
             val confidence = confidenceFor(category, normalized)
-            val pinned = pinnedTerms.map(::normalize).any { it.isNotBlank() && normalized.contains(it) }
+            // A pinned keyword must not turn obvious boilerplate into a surfaced signal.
+            val pinned = category != SignalCategory.NOISE &&
+                pinnedTerms.map(::normalize).any { it.isNotBlank() && normalized.contains(it) }
             val relevance = (when (category) {
                 SignalCategory.ACTION, SignalCategory.DECISION, SignalCategory.DEADLINE,
                 SignalCategory.CHANGE, SignalCategory.RISK -> 5
