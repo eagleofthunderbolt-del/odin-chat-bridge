@@ -3,6 +3,7 @@ package org.odin.chatbridge.transfer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.odin.chatbridge.capture.DraftTargetPolicy
 
 class TransferCoordinatorTest {
     @Test fun completesUserApprovedTransfer() {
@@ -14,7 +15,6 @@ class TransferCoordinatorTest {
         coordinator.pasteCompleted()
         coordinator.beginVerification(userConfirmedSend = true)
         val result = coordinator.markVerified(destinationMessageVisible = true)
-
         assertTrue(result is TransferResult.Success)
         assertEquals(TransferState.VERIFIED, coordinator.snapshot.state)
         assertEquals("hello, reviewed", coordinator.snapshot.payload)
@@ -23,7 +23,6 @@ class TransferCoordinatorTest {
     @Test fun rejectsUnverifiedDestination() {
         val coordinator = reviewedTransfer()
         val result = coordinator.confirmDestination("Maybe this chat", identityVerified = false)
-
         assertTrue(result is TransferResult.Rejected)
         assertEquals(TransferState.REVIEWED, coordinator.snapshot.state)
     }
@@ -31,7 +30,6 @@ class TransferCoordinatorTest {
     @Test fun rejectsBlankDestinationLabel() {
         val coordinator = reviewedTransfer()
         val result = coordinator.confirmDestination("   ", identityVerified = true)
-
         assertTrue(result is TransferResult.Rejected)
         assertEquals(TransferState.REVIEWED, coordinator.snapshot.state)
     }
@@ -39,7 +37,6 @@ class TransferCoordinatorTest {
     @Test fun rejectsChangedDestinationAndDoesNotPaste() {
         val coordinator = destinationConfirmedTransfer()
         val result = coordinator.preparePaste(destinationStillMatches = false, composerIsSafe = true)
-
         assertTrue(result is TransferResult.Rejected)
         assertEquals(TransferState.DESTINATION_CONFIRMED, coordinator.snapshot.state)
     }
@@ -47,7 +44,6 @@ class TransferCoordinatorTest {
     @Test fun rejectsUnsafeComposerToPreserveDrafts() {
         val coordinator = destinationConfirmedTransfer()
         val result = coordinator.preparePaste(destinationStillMatches = true, composerIsSafe = false)
-
         assertTrue(result is TransferResult.Rejected)
         assertEquals(TransferState.DESTINATION_CONFIRMED, coordinator.snapshot.state)
     }
@@ -56,7 +52,6 @@ class TransferCoordinatorTest {
         val coordinator = readyToSendTransfer()
         coordinator.pasteCompleted()
         val result = coordinator.beginVerification(userConfirmedSend = false)
-
         assertTrue(result is TransferResult.Rejected)
         assertEquals(TransferState.AWAITING_USER_SEND, coordinator.snapshot.state)
     }
@@ -67,7 +62,6 @@ class TransferCoordinatorTest {
         coordinator.beginVerification(userConfirmedSend = true)
         coordinator.markUncertain("Could not see sent message")
         val result = coordinator.capture(TransferDirection.TABLET_TO_PHONE, "second")
-
         assertTrue(result is TransferResult.Rejected)
         assertEquals(TransferState.UNCERTAIN, coordinator.snapshot.state)
     }
@@ -77,7 +71,6 @@ class TransferCoordinatorTest {
         coordinator.capture(TransferDirection.PHONE_TO_TABLET, "first")
         coordinator.markFailed("user cancelled")
         val result = coordinator.capture(TransferDirection.TABLET_TO_PHONE, "second")
-
         assertTrue(result is TransferResult.Success)
         assertEquals(TransferState.CAPTURED, coordinator.snapshot.state)
         assertEquals("second", coordinator.snapshot.payload)
@@ -87,19 +80,14 @@ class TransferCoordinatorTest {
         val coordinator = TransferCoordinator()
         coordinator.capture(TransferDirection.PHONE_TO_TABLET, "first")
         coordinator.markUncertain("send outcome unknown")
-        val blocked = coordinator.capture(TransferDirection.TABLET_TO_PHONE, "second")
-        assertTrue(blocked is TransferResult.Rejected)
-
-        val reset = coordinator.resetAfterReviewOfOutcome()
-        assertTrue(reset is TransferResult.Success)
-        val restarted = coordinator.capture(TransferDirection.TABLET_TO_PHONE, "second")
-        assertTrue(restarted is TransferResult.Success)
+        assertTrue(coordinator.capture(TransferDirection.TABLET_TO_PHONE, "second") is TransferResult.Rejected)
+        assertTrue(coordinator.resetAfterReviewOfOutcome() is TransferResult.Success)
+        assertTrue(coordinator.capture(TransferDirection.TABLET_TO_PHONE, "second") is TransferResult.Success)
     }
 
     @Test fun emptyCaptureIsRejected() {
         val coordinator = TransferCoordinator()
         val result = coordinator.capture(TransferDirection.PHONE_TO_TABLET, "  ")
-
         assertTrue(result is TransferResult.Rejected)
         assertEquals(TransferState.IDLE, coordinator.snapshot.state)
     }
@@ -108,10 +96,34 @@ class TransferCoordinatorTest {
         val coordinator = TransferCoordinator()
         coordinator.capture(TransferDirection.PHONE_TO_TABLET, "original")
         val result = coordinator.review("   ")
-
         assertTrue(result is TransferResult.Rejected)
         assertEquals(TransferState.CAPTURED, coordinator.snapshot.state)
         assertEquals("original", coordinator.snapshot.payload)
+    }
+
+    @Test fun insertsOnlyIntoFocusedEnabledVisibleEmptyChatGptComposer() {
+        assertTrue(DraftTargetPolicy.canInsert(true, true, true, true, true, true))
+    }
+
+    @Test fun rejectsNonChatGptWindow() {
+        assertTrue(!DraftTargetPolicy.canInsert(false, true, true, true, true, true))
+    }
+
+    @Test fun rejectsUnfocusedComposer() {
+        assertTrue(!DraftTargetPolicy.canInsert(true, false, true, true, true, true))
+    }
+
+    @Test fun rejectsNonEditableTarget() {
+        assertTrue(!DraftTargetPolicy.canInsert(true, true, false, true, true, true))
+    }
+
+    @Test fun rejectsComposerContainingExistingDraft() {
+        assertTrue(!DraftTargetPolicy.canInsert(true, true, true, false, true, true))
+    }
+
+    @Test fun rejectsDisabledOrInvisibleTarget() {
+        assertTrue(!DraftTargetPolicy.canInsert(true, true, true, true, false, true))
+        assertTrue(!DraftTargetPolicy.canInsert(true, true, true, true, true, false))
     }
 
     private fun reviewedTransfer(): TransferCoordinator {
