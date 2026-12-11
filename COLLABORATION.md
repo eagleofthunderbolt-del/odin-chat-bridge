@@ -78,3 +78,6 @@ This file is the single location for ODIN development collaboration logs and han
 - Added a dismissed-items view and one-tap restore to the active Signal Inbox. Dismissal remains reversible; no evidence is deleted by the UI.
 - Validation: the prior signal-engine CI failure was superseded by successful run 48818126347 for commit 606ddeb6; tests, debug APK assembly, and artifact upload all passed. New history/recovery changes require their own CI run.
 - Safety/privacy boundary: comparisons use only text explicitly captured/shared into ODIN and remain on-device.
+
+
+- Follow-up review: comparison now includes retained dismissed history, and the dismissed archive remains reachable even when every active signal has been dismissed.
