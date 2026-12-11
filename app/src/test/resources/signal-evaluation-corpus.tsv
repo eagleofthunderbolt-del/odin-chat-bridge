@@ -1,0 +1,40 @@
+ACTION	Please verify the Android build before merging.
+ACTION	TODO: update the onboarding guide.
+ACTION	Next step: review the tablet workflow.
+ACTION	Remember to check the latest diagnostics.
+ACTION	I will prepare the release notes.
+DECISION	We decided to keep processing on-device.
+DECISION	We will use Kotlin for the Android client.
+DECISION	The decision is to retain the manual send confirmation.
+DECISION	The team agreed to postpone the rollout.
+DECISION	Chosen option: local storage.
+DEADLINE	The report is due by tomorrow.
+DEADLINE	The migration deadline is Friday.
+DEADLINE	Deadline: 2026-12-18.
+DEADLINE	Please submit the form by 12 December.
+DEADLINE	The review is due on January 14.
+CHANGE	The app now uses local storage.
+CHANGE	The notification flow was updated yesterday.
+CHANGE	The old endpoint was replaced with a new endpoint.
+CHANGE	The previous layout changed after the redesign.
+CHANGE	The service no longer requires a network connection.
+RISK	The Android build failed on the latest commit.
+RISK	The deployment is blocked by a missing permission.
+RISK	The database migration is at risk.
+RISK	Tests failed in the authentication module.
+RISK	The request failed and cannot proceed.
+REFERENCE	The application stores preferences locally on the device.
+REFERENCE	The guide explains how the notification listener works.
+REFERENCE	Kotlin is used for the Android application.
+REFERENCE	The report describes the project architecture.
+REFERENCE	The article reviews deadlines in software projects.
+NOISE	Subscribe now for product updates.
+NOISE	Cookie settings
+NOISE	All rights reserved.
+NOISE	Skip to content
+NOISE	OK
+UNCERTAIN	Could this be the cause?
+UNCERTAIN	Should the app use a different storage layer?
+UNCERTAIN	Is the notification service connected?
+UNCERTAIN	What would happen if the device restarts?
+UNCERTAIN	Can this approach work on older Android versions?
