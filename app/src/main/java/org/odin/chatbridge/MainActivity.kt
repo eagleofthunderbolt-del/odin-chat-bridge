@@ -80,10 +80,14 @@ class MainActivity : Activity() {
                 "The prepared draft expired. Prepare it again if needed."
             else -> "No draft is waiting."
         }
-        val latestTask = BackgroundWorkScheduler.getRecentTasks(this).firstOrNull()
+        val tasks = BackgroundWorkScheduler.getRecentTasks(this)
+        val latestTask = tasks.firstOrNull()
+        val activeCount = tasks.count { it.status in setOf("QUEUED", "RUNNING", "RETRYING") }
         val taskStatus = latestTask?.let {
-            "\nBackground task: ${it.type} | ${it.status} | attempts: ${it.attempts}"
-        } ?: "\\nBackground task queue: idle"
+            "\nBackground queue: ${activeCount} active"
+                + "\nLatest: ${it.type} | ${it.status} | attempts: ${it.attempts}"
+                + if (it.detail.isNotBlank()) "\n${it.detail}" else ""
+        } ?: "\nBackground queue: idle"
         statusView.text = draftStatus + taskStatus
         if (::verifyButton.isInitialized) verifyButton.isEnabled = result == RESULT_INSERTED
     }
