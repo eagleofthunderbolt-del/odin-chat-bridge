@@ -28,6 +28,14 @@ class TransferCoordinatorTest {
         assertEquals(TransferState.REVIEWED, coordinator.snapshot.state)
     }
 
+    @Test fun rejectsBlankDestinationLabel() {
+        val coordinator = reviewedTransfer()
+        val result = coordinator.confirmDestination("   ", identityVerified = true)
+
+        assertTrue(result is TransferResult.Rejected)
+        assertEquals(TransferState.REVIEWED, coordinator.snapshot.state)
+    }
+
     @Test fun rejectsChangedDestinationAndDoesNotPaste() {
         val coordinator = destinationConfirmedTransfer()
         val result = coordinator.preparePaste(destinationStillMatches = false, composerIsSafe = true)
@@ -64,12 +72,46 @@ class TransferCoordinatorTest {
         assertEquals(TransferState.UNCERTAIN, coordinator.snapshot.state)
     }
 
+    @Test fun failedTransferCanBeRestarted() {
+        val coordinator = TransferCoordinator()
+        coordinator.capture(TransferDirection.PHONE_TO_TABLET, "first")
+        coordinator.markFailed("user cancelled")
+        val result = coordinator.capture(TransferDirection.TABLET_TO_PHONE, "second")
+
+        assertTrue(result is TransferResult.Success)
+        assertEquals(TransferState.CAPTURED, coordinator.snapshot.state)
+        assertEquals("second", coordinator.snapshot.payload)
+    }
+
+    @Test fun uncertainTransferRequiresExplicitResolutionBeforeRestart() {
+        val coordinator = TransferCoordinator()
+        coordinator.capture(TransferDirection.PHONE_TO_TABLET, "first")
+        coordinator.markUncertain("send outcome unknown")
+        val blocked = coordinator.capture(TransferDirection.TABLET_TO_PHONE, "second")
+        assertTrue(blocked is TransferResult.Rejected)
+
+        val reset = coordinator.resetAfterReviewOfOutcome()
+        assertTrue(reset is TransferResult.Success)
+        val restarted = coordinator.capture(TransferDirection.TABLET_TO_PHONE, "second")
+        assertTrue(restarted is TransferResult.Success)
+    }
+
     @Test fun emptyCaptureIsRejected() {
         val coordinator = TransferCoordinator()
         val result = coordinator.capture(TransferDirection.PHONE_TO_TABLET, "  ")
 
         assertTrue(result is TransferResult.Rejected)
         assertEquals(TransferState.IDLE, coordinator.snapshot.state)
+    }
+
+    @Test fun emptyReviewIsRejectedWithoutChangingCapturedPayload() {
+        val coordinator = TransferCoordinator()
+        coordinator.capture(TransferDirection.PHONE_TO_TABLET, "original")
+        val result = coordinator.review("   ")
+
+        assertTrue(result is TransferResult.Rejected)
+        assertEquals(TransferState.CAPTURED, coordinator.snapshot.state)
+        assertEquals("original", coordinator.snapshot.payload)
     }
 
     private fun reviewedTransfer(): TransferCoordinator {
