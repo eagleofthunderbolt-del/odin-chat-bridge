@@ -97,3 +97,11 @@ Implement the previously outstanding composer handoff and delivery-verification 
 ### Verification
 - Source changes committed; CI for the latest commits must complete before build/test success is claimed.
 - No physical-device tests have been performed in this session.
+
+
+### Follow-up CI evidence
+- CI run `48795196622` checked out commit `4671591474acba45244175699506e32d54710ff4`, which includes the guarded composer workflow, manual delivery confirmation, tests, and updated device instructions.
+- The `Run unit tests`, `Assemble debug APK`, and `Upload debug APK` steps all completed successfully.
+- Artifact: `odin-chat-bridge-debug`, ID `16525804776`, size 828,661 bytes, SHA-256 `d486daa962aa8d693aaf099a7f1aeff90c0bc8d3b2f984a76ebc65f11c21276f`; expires 2026-12-25.
+- CI verifies compilation and JVM tests only. It does not prove that ChatGPT exposes a compatible focused composer on the S20 or Tab A7.
+- Destination identity remains a deliberate manual visual check. Delivery confirmation is a user attestation after checking the sent message.
