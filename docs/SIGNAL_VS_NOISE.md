@@ -75,6 +75,7 @@ Confidence is displayed separately and must not be hidden inside the score. A hi
 - Contradictory statements are flagged, not merged into one claim.
 - Low-confidence results are visibly marked uncertain.
 - The user can inspect dismissed items and reverse a dismissal.
+- Successive explicit captures are compared for repeats, likely changes, and possible direct-negation conflicts; these are review hints, not verified facts.
 - No network upload is required for the MVP.
 - The feature cannot trigger Accessibility insertion, tap Send, or perform external actions.
 - Existing explicit capture and guarded insertion safety rules remain unchanged.
