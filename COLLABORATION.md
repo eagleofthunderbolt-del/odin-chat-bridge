@@ -58,3 +58,13 @@ This file is the single location for ODIN development collaboration logs and han
 - Fixed classification to preserve the original question-mark signal separately from normalized text.
 - Fix commit: `606ddeb6fd9054a6d75ecac045fe1dd8ff37e441`.
 - Validation: CI for the fix is queued. Earlier failures are documented; no successful test/build or APK is claimed until the new run completes.
+
+
+## 2026-12-11 — Signal classifier validation passed
+
+- GitHub Actions run `48818126347` for code commit `606ddeb6fd9054a6d75ecac045fe1dd8ff37e441` completed successfully.
+- Confirmed successful `Run unit tests`, `Assemble debug APK`, and `Upload debug APK` steps.
+- Downloaded and inspected the workflow artifact; it contains `app-debug.apk` (2,858,931 bytes).
+- APK SHA-256: `5e37e810fba584779bde6e3ed5a476a9fe2da25eac0498307764d5e82415b1e8`.
+- Artifact corresponds to the tested code commit `606ddeb6`. The current main HEAD `30e3e650` adds only this collaboration-log update on top of that code commit.
+- Status: CI-validated debug APK is available. It has not been installed or device-tested here; it is not a release-signed APK.
