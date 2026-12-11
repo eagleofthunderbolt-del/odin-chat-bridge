@@ -1,55 +1,44 @@
 # Device testing checklist
 
 Target devices:
-
 - Samsung Galaxy S20 (SM-G986B), Android 13.
-- Samsung Galaxy Tab A7 (SM-T505N); record its actual Android version before testing.
+- Samsung Galaxy Tab A7 (SM-T505N); record its actual Android version.
 
-## Install and enable capture
+## Install and enable
+1. Install the debug APK from a successful GitHub Actions run.
+2. Open Odin once.
+3. Enable **Odin Chat capture** in Android Settings → Accessibility → Installed apps/services.
+4. Enable the Android Accessibility button if the device offers it.
 
-1. Download the debug APK from a successful GitHub Actions run.
-2. Install on both devices and open Odin once.
-3. Enable **Odin Chat capture** in Android Settings → Accessibility → Installed apps/services. Exact menu labels vary by One UI version.
-4. Confirm the Android Accessibility button is available.
-5. Do not enable unrelated accessibility permissions.
+## Capture
+1. Open a harmless test conversation in the official ChatGPT app.
+2. Press Android's Accessibility button.
+3. Confirm Odin opens with visible text in the editable review field.
+4. Open another app and press the button. Odin must not capture that app's content.
+5. Confirm scrolling, typing, and notifications do not trigger capture.
 
-## Capture and scope tests
+## Prepare and insert a draft
+1. In Odin, edit the captured text and tap **Prepare draft in ChatGPT**.
+2. In ChatGPT, manually open the intended destination conversation and visually verify its title/context.
+3. Focus the empty message composer. Do not use a composer containing an existing draft.
+4. Press Android's Accessibility button.
+5. Confirm the text is inserted and no send action occurs.
+6. Test rejection cases: another app active, no focused field, non-editable field, and composer containing text. Odin must refuse insertion and preserve existing content.
+7. Wait more than 10 minutes before triggering insertion. Odin must expire and clear the pending draft.
 
-1. Open a non-sensitive test conversation in the official ChatGPT Android app.
-2. Scroll to the text you want to transfer so it is exposed in the current accessibility tree.
-3. Press Android's Accessibility button.
-4. Confirm Odin opens with the captured text in its editable review field.
-5. Edit the text and confirm the edited version is the one copied/shared.
-6. Open another app and press the same Accessibility button. Odin must not capture that app's text.
-7. In ChatGPT, verify capture does not occur merely from scrolling, typing, switching apps, or receiving a notification.
-8. Verify a blank capture leaves no text to copy/share.
+## User send and verification
+1. Review the inserted draft in the intended conversation.
+2. Press Send manually.
+3. Confirm the message is visibly present in that conversation.
+4. Return to Odin and tap **Confirm sent message is visible**.
+5. Do not confirm if the message is absent, the destination is uncertain, or sending was cancelled.
 
-## Phone-to-tablet handoff
-
-1. On the S20, capture and review a harmless test message.
-2. Tap **Send to other device**.
-3. Choose Android Quick Share (or another trusted Android sharing target) and select the Tab A7.
-4. On the tablet, choose Odin to receive the shared text.
-5. Review the received text and tap **Copy reviewed text**.
-6. Open the intended ChatGPT conversation on the tablet and paste manually.
-7. Verify the destination conversation and message content. The user must press Send.
-
-## Tablet-to-phone handoff
-
-Repeat the same steps in reverse.
+## Cross-device transfer
+Repeat capture, review, share-sheet transfer, draft preparation, and manual verification in both directions between the S20 and Tab A7.
 
 ## Safety checks
-
-- Cancel the Android share sheet; do not report this as a completed transfer.
-- Odin must never send messages automatically.
-- Confirm existing ChatGPT composer drafts remain untouched; this version does not manipulate the ChatGPT composer.
-- Clear Odin's preview after each test.
-- Disable the Accessibility Service when not using capture.
-
-## Known limitations
-
-- Capture is limited to text exposed in the active ChatGPT accessibility tree and may include UI labels.
-- This is not a complete conversation export.
-- Odin does not identify destination chat titles, manipulate the ChatGPT composer, or verify delivery.
-- The user must manually verify the destination, paste, and send.
-- A physical-device test is required before relying on this workflow.
+- Odin must never press Send or overwrite a non-empty composer.
+- Cancelled or failed operations must not be reported as delivered.
+- Cancel a prepared draft from Odin if it is no longer needed.
+- Clear the preview and disable the Accessibility service when not using capture.
+- Record Android version, ChatGPT app version, exact result, and relevant logs for each physical-device test.
