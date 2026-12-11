@@ -71,7 +71,6 @@ object SignalChangeDetector {
         }
         val tokens = normalize(expanded).split(" ").filter(String::isNotBlank)
         val negative = tokens.any { it in negationWords }
-        if (!negative) return null
         val base = tokens.filterNot { it in negationWords || it in auxiliaryWords }.joinToString(" ")
         if (base.length < 5) return null
         return base to negative
