@@ -74,26 +74,41 @@ class BackgroundTaskWorker(context: Context, params: WorkerParameters) :
 }
 
 object BackgroundWorkScheduler {
-    private const val DRAFT_EXPIRY_WORK = "odin-draft-expiry"
+    private fun workName(taskId: String) = "odin-task-" + taskId
 
-    fun scheduleDraftExpiry(context: Context, delayMs: Long) {
-        val app = context.applicationContext
-        val runAt = System.currentTimeMillis() + delayMs.coerceAtLeast(0L)
-        val task = BackgroundTaskStore.enqueue(app,
-            BackgroundTaskWorker.TASK_DRAFT_EXPIRY, runAt, "Expire an abandoned prepared draft")
+    private fun enqueue(context: Context, task: BackgroundTaskStore.Task, delayMs: Long) {
         val request = OneTimeWorkRequestBuilder<BackgroundTaskWorker>()
             .setInputData(workDataOf(BackgroundTaskWorker.KEY_TASK_ID to task.id))
             .setInitialDelay(delayMs.coerceAtLeast(0L), TimeUnit.MILLISECONDS)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
             .build()
-        WorkManager.getInstance(app).enqueueUniqueWork(
-            DRAFT_EXPIRY_WORK, ExistingWorkPolicy.REPLACE, request)
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            workName(task.id), ExistingWorkPolicy.KEEP, request)
+    }
+
+    fun scheduleDraftExpiry(context: Context, delayMs: Long) {
+        val app = context.applicationContext
+        val safeDelay = delayMs.coerceAtLeast(0L)
+        val task = BackgroundTaskStore.enqueue(app,
+            BackgroundTaskWorker.TASK_DRAFT_EXPIRY,
+            System.currentTimeMillis() + safeDelay,
+            "Expire an abandoned prepared draft")
+        enqueue(app, task, safeDelay)
+    }
+
+    fun cancelTask(context: Context, taskId: String) {
+        val app = context.applicationContext
+        BackgroundTaskStore.get(app, taskId)?.let {
+            BackgroundTaskStore.update(app, it.copy(status = "CANCELLED", detail = "Cancelled by user"))
+        }
+        WorkManager.getInstance(app).cancelUniqueWork(workName(taskId))
     }
 
     fun cancelDraftExpiry(context: Context) {
         val app = context.applicationContext
-        BackgroundTaskStore.cancelType(app, BackgroundTaskWorker.TASK_DRAFT_EXPIRY)
-        WorkManager.getInstance(app).cancelUniqueWork(DRAFT_EXPIRY_WORK)
+        BackgroundTaskStore.recent(app, 100)
+            .filter { it.type == BackgroundTaskWorker.TASK_DRAFT_EXPIRY && it.status in setOf("QUEUED", "RUNNING", "RETRYING") }
+            .forEach { cancelTask(app, it.id) }
     }
 
     fun getRecentTasks(context: Context): List<BackgroundTaskStore.Task> =
