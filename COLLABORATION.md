@@ -272,3 +272,15 @@ This file is the single location for ODIN development collaboration logs and han
 - A follow-up test-only commit `be12c2a0` adds confusion-matrix details to failure messages; its CI run is still in progress at the time of this log entry.
 - Metrics are a regression signal for this curated synthetic corpus only, not a representative real-world accuracy claim. The next evaluation step is a reviewed, anonymized dataset from realistic usage, with no collection or upload of user content by the test.
 - Safety/privacy scope remains unchanged: ODIN analyzes only content explicitly supplied through its existing capture/share flow. It does not read hidden app state, send messages, or perform external actions.
+
+
+## 2026-12-11 — ODIN debug APK handoff recorded
+
+- Recorded the completed signal-evaluation work and the debug APK handoff in the external collaboration log.
+- The validated source revision is `43c32e7c2b4a1ea88e401a0a4bf466706f1ce461`; GitHub Actions run `48823556326` passed unit tests, debug APK assembly, and artifact upload.
+- The retrieved workflow artifact was `odin-chat-bridge-debug`, artifact ID `16541868259`, ZIP size 2,807,435 bytes, SHA-256 `e0b7e72957bab7276f2d0163edcae92dc6460bb11cf9c8e1299c8c8d2bc06754`.
+- Extracted APK: `app-debug.apk`, 2,870,563 bytes; SHA-256 `e5f5de98d1252c0ad018be08ddf7e947bd0ca6d978e21d8a5bdb5aa9bb0c62d2`. It was supplied in the conversation as the debug APK download. It is not release-signed.
+- No physical tablet installation or runtime test has been performed or claimed.
+- The 40-example, eight-category synthetic evaluation corpus and its 0.80 per-category precision/recall and macro-F1 guardrails are documented. Passing these checks is evidence only for this curated regression corpus, not real-world classifier accuracy.
+- At the time of this log update, follow-up documentation/log/guardrail workflow runs `48823806016`, `48823851529`, `48823874610`, and `48823899240` were still in progress; the earlier source validation run remains successful.
+- External-memory record updated in this file, which remains ODIN's shared development log and handoff record.
