@@ -331,22 +331,22 @@ class MainActivity : Activity() {
                     .setTitle(item.category.name + " • " + (item.confidence * 100).toInt() + "% confidence")
                     .setMessage(buildString {
                         append(item.explanation)
-                        append("\\n\\nCurrent evidence:\\n")
+                        append("\n\nCurrent evidence:\n")
                         append(item.evidence.originalText)
-                        append("\\n\\nSource: ")
+                        append("\n\nSource: ")
                         append(item.evidence.sourceId)
                         val change = changes[item.id]
                         val related = change?.relatedCandidateId?.let { relatedId ->
                             SignalInboxStore.all(this@MainActivity).firstOrNull { it.id == relatedId }
                         }
                         if (related != null) {
-                            append("\\n\\nCompared with earlier evidence (")
+                            append("\n\nCompared with earlier evidence (")
                             append(change.type.name)
-                            append("):\\n")
+                            append("):\n")
                             append(related.evidence.originalText)
-                            append("\\n\\nEarlier source: ")
+                            append("\n\nEarlier source: ")
                             append(related.evidence.sourceId)
-                            append("\\nCaptured: ")
+                            append("\nCaptured: ")
                             append(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(related.evidence.capturedAtEpochMs)))
                         }
                     })
@@ -398,7 +398,7 @@ class MainActivity : Activity() {
         }
         val labels = tasks.map { task ->
             val time = java.text.DateFormat.getDateTimeInstance().format(java.util.Date(task.runAt))
-            "${task.type}  •  ${task.status}  •  attempts ${task.attempts}\\n$time\\n${task.detail}"
+            "${task.type}  •  ${task.status}  •  attempts ${task.attempts}\n$time\n${task.detail}"
         }.toTypedArray()
         AlertDialog.Builder(this)
             .setTitle("Background tasks (${tasks.size})")
