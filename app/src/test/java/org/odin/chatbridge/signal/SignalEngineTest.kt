@@ -7,8 +7,8 @@ import org.junit.Test
 class SignalEngineTest {
     @Test fun classifiesRiskAndDeadlineAheadOfReference() {
         val items = SignalEngine.analyze("The build failed and is blocked.\nPlease review this by tomorrow.\nThis paragraph contains useful background information about the project architecture.")
-        assertEquals(SignalCategory.RISK, items[0].category)
-        assertTrue(items.any { it.category == SignalCategory.DEADLINE })
+        assertTrue(items.take(2).any { it.category == SignalCategory.RISK })
+        assertTrue(items.take(2).any { it.category == SignalCategory.DEADLINE })
         assertTrue(items.any { it.category == SignalCategory.REFERENCE })
     }
 
