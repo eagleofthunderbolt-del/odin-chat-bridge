@@ -114,8 +114,7 @@ class SignalNoiseEngine {
     private fun classify(text: String, isQuestion: Boolean): SignalCategory = when {
         text.length < 3 || containsAny(text, listOf("subscribe", "cookie settings", "all rights reserved", "skip to content")) ->
             SignalCategory.NOISE
-        containsAny(text, listOf("deadline:", "deadline is", "due by", "due on", "by tomorrow", "by monday", "by tuesday", "by wednesday", "by thursday", "by friday", "by saturday", "by sunday")) ->
-            SignalCategory.DEADLINE
+        isExplicitDeadline(text) -> SignalCategory.DEADLINE
         containsAny(text, listOf("decided", "we will use", "we'll use", "agreed to", "the decision is", "chosen option")) ->
             SignalCategory.DECISION
         containsAny(text, listOf("blocked", "blocker", "at risk", "risk:", "build failed", "tests failed", "deployment failed", "request failed", "cannot proceed", "won't work")) ->
@@ -128,6 +127,14 @@ class SignalNoiseEngine {
         isQuestion && !containsAny(text, listOf("what is", "who is", "where is")) -> SignalCategory.UNCERTAIN
         text.split(Regex("\\s+")).size <= 2 -> SignalCategory.UNCERTAIN
         else -> SignalCategory.REFERENCE
+    }
+
+    private fun isExplicitDeadline(text: String): Boolean {
+        val date = "(?:today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|" +
+            "\\d{4}-\\d{2}-\\d{2}|\\d{1,2}(?:st|nd|rd|th)?(?:\\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?))?|" +
+            "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\s+\\d{1,2})"
+        return Regex("\\b(?:deadline\\s*(?:is|:)|due\\s+(?:by|on))\\s*(?:the\\s+)?$date\\b")
+            .containsMatchIn(text)
     }
 
     private fun confidenceFor(category: SignalCategory, text: String): Double = when (category) {
