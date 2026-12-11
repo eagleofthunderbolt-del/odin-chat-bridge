@@ -132,7 +132,7 @@ class SignalNoiseEngine {
 
     private fun isExplicitDeadline(text: String): Boolean {
         val date = "(?:today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|" +
-            "\\d{4}-\\d{2}-\\d{2}|\\d{1,2}(?:st|nd|rd|th)?(?:\\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?))?|" +
+            "\\d{4}-\\d{2}-\\d{2}|\\d{4}\\s+\\d{2}\\s+\\d{2}|\\d{1,2}(?:st|nd|rd|th)?(?:\\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?))?|" +
             "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\s+\\d{1,2})"
         return Regex("\\b(?:deadline\\s+(?:is\\s+)?|due\\s+(?:by|on)\\s+)(?:the\\s+)?$date\\b")
             .containsMatchIn(text)
