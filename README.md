@@ -1,8 +1,16 @@
 # Odin Chat Bridge
 
+<p align="center">
+  <img src="assets/brand/odin-horizontal.svg" alt="ODIN" width="520">
+</p>
+
 A standalone Android project for user-controlled, bidirectional transfer of selected visible text between ChatGPT conversations on Android.
 
 > This repository is independent of `hermes-bridge-diagnostic`.
+
+## Brand assets
+
+The approved identity is **B — Execution Core**. Source SVGs and usage notes are in [assets/brand](assets/brand/BRAND.md).
 
 ## Supported workflow
 
