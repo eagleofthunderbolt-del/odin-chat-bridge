@@ -101,6 +101,11 @@ class SignalNoiseEngineTest {
         assertEquals(SignalCategory.DEADLINE, item.category)
     }
 
+    @Test fun colonStyleWeekdayDeadlineIsRecognized() {
+        val item = engine.analyze("Deadline: Friday", "tp-colon", 1L).items.single()
+        assertEquals(SignalCategory.DEADLINE, item.category)
+    }
+
     @Test fun explicitBuildFailureStillCountsAsRisk() {
         val item = engine.analyze("Build failed on the latest commit.", "tp-risk", 1L).items.single()
         assertEquals(SignalCategory.RISK, item.category)
