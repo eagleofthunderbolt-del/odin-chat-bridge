@@ -48,7 +48,7 @@ The same workflow works in the reverse direction between phone and tablet. For c
 
 ## Background work
 
-ODIN uses Android WorkManager for durable, OS-managed background scheduling. The first background task is draft-expiry cleanup: when a draft is prepared, ODIN schedules a unique delayed job for its 10-minute lifetime. The job rechecks the stored expiry timestamp before clearing anything, so replacing or cancelling a draft is safe. WorkManager persists scheduled work across app process death and device restarts; Android still controls execution timing and may defer work under battery or system restrictions. This does not monitor ChatGPT, read its screen in the background, or send messages. Those actions remain explicitly user-triggered.
+ODIN uses Android WorkManager plus a persistent local task store. Tasks have IDs, types, queued/running/retrying/completed/failed/cancelled states, timestamps and attempt counts. The worker executes supported task handlers sequentially, records progress, and uses exponential retry for transient failures. The initial registered handler expires abandoned prepared drafts after their ten-minute lifetime. WorkManager persists scheduled work across process death and device restarts; Android still controls execution timing and may defer work under battery or system restrictions. This does not monitor ChatGPT, read its screen in the background, or send messages. Those actions remain explicitly user-triggered.
 
 ## Architecture
 
