@@ -100,3 +100,10 @@ Confidence is displayed separately and must not be hidden inside the score. A hi
 ## Product motto
 
 **Less noise. More signal. Evidence before inference. User before automation.**
+
+
+## Implementation status (2026-12-11)
+
+The current Android implementation includes a deterministic on-device classifier, ranked local inbox, provenance-bearing evidence, duplicate grouping, reversible dismissal, pinning, and conservative cross-capture comparison. The comparison layer now uses narrow subject-relation-value fact frames for common statements (for example, an app uses a particular storage type) before falling back to token overlap. This improves change linking when the changed value is long or shares few words with the previous value.
+
+This remains a heuristic, not a language model or general semantic understanding. It does not resolve pronouns, infer unstated facts, understand arbitrary paraphrases, or prove that two different values are mutually exclusive. Such cases must remain reviewable and uncertain. Any future model-based layer requires a reviewed evaluation set, on-device/privacy review, and explicit acceptance thresholds before it can affect ranking.
