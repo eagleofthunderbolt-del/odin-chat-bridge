@@ -8,7 +8,7 @@ data class SignalChange(val candidateId: String, val type: SignalChangeType, val
 
 /** Conservative text-level comparison of distinct, explicitly supplied captures. */
 object SignalChangeDetector {
-    private val negations = setOf("not", "no", "never", "dont", "doesnt", "wont")
+    private val negations = setOf("do", "not", "no", "never", "dont", "doesnt", "wont")
 
     fun analyze(items: List<SignalCandidate>): Map<String, SignalChange> {
         val ordered = items.sortedWith(compareBy<SignalCandidate> { it.evidence.capturedAtEpochMs }.thenBy { it.evidence.startOffset })
