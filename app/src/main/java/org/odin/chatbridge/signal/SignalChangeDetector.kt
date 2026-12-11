@@ -51,8 +51,18 @@ object SignalChangeDetector {
                 return@forEach
             }
 
+            // Prefer a small fact-frame comparison over raw word overlap. This can
+            // relate statements that share a subject and relation but update a value.
+            val currentFrame = factFrame(current.evidence.originalText)
+            val frameChange = if (currentFrame == null) null else previous.lastOrNull { old ->
+                factFrame(old.evidence.originalText)?.let { oldFrame ->
+                    oldFrame.subject == currentFrame.subject &&
+                        oldFrame.predicate == currentFrame.predicate &&
+                        oldFrame.value != currentFrame.value
+                } == true
+            }
             val currentTokens = currentText.split(" ").filter(String::isNotBlank).toSet()
-            val changed = previous.lastOrNull { old ->
+            val changed = frameChange ?: previous.lastOrNull { old ->
                 val oldTokens = normalize(old.evidence.originalText).split(" ").filter(String::isNotBlank).toSet()
                 val common = (oldTokens intersect currentTokens).size
                 val union = (oldTokens union currentTokens).size
@@ -62,6 +72,25 @@ object SignalChangeDetector {
                 else SignalChange(current.id, SignalChangeType.NEW)
         }
         return result
+    }
+
+    private data class FactFrame(val subject: String, val predicate: String, val value: String)
+
+    /**
+     * Extracts only simple subject-relation-value statements. This is intentionally
+     * narrow: unsupported grammar falls back to the conservative token comparison.
+     */
+    private fun factFrame(value: String): FactFrame? {
+        val text = normalize(value).removeSuffix(" ")
+        val pattern = Regex(
+            "^(.{3,}?)\\s+(uses?|supports?|requires?|is|are|was|were|will be|due on|deadline is)\\s+(.{2,})$"
+        )
+        val match = pattern.matchEntire(text) ?: return null
+        val subject = match.groupValues[1].trim()
+        val predicate = match.groupValues[2].trim()
+        val factValue = match.groupValues[3].trim().removePrefix("on ")
+        if (subject.split(" ").size > 10 || factValue.split(" ").size > 8) return null
+        return FactFrame(subject, predicate, factValue)
     }
 
     private fun contradictionSignature(value: String): Pair<String, Boolean>? {
