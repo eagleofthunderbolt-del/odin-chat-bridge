@@ -260,3 +260,16 @@ This file is the single location for ODIN development collaboration logs and han
 - GitHub Actions run `48823556326` for current source head `43c32e7c2b4a1ea88e401a0a4bf466706f1ce461` completed successfully: unit tests, debug APK assembly, and artifact upload all passed.
 - Retrieved artifact `odin-chat-bridge-debug` (2,807,435-byte ZIP; artifact SHA-256 `e0b7e72957bab7276f2d0163edcae92dc6460bb11cf9c8e1299c8c8d2bc06754`). Extracted `app-debug.apk` (2,870,563 bytes), verified ZIP integrity, and calculated APK SHA-256 `e5f5de98d1252c0ad018be08ddf7e947bd0ca6d978e21d8a5bdb5aa9bb0c62d2`.
 - This is a CI-validated debug APK, not a release-signed build. No physical tablet installation or runtime test is claimed. The evaluation corpus remains small and synthetic; passing its guardrails does not establish real-world accuracy.
+
+
+## 2026-12-11 — Labeled signal corpus expanded and validated
+
+- Rechecked the current collaboration history, classifier, existing regression tests, and CI before extending the earlier evaluation baseline.
+- Expanded the corpus from four to five hand-labelled synthetic examples per category: 40 total across ACTION, DECISION, DEADLINE, CHANGE, RISK, REFERENCE, NOISE, and UNCERTAIN.
+- Added a JVM evaluator that builds an expected-vs-predicted confusion matrix and reports overall accuracy, per-category precision/recall/F1, and macro-F1. Guardrails require at least 0.80 precision and recall per category and 0.80 macro-F1.
+- The first CI attempts exposed two issues: the TSV delimiter was incorrectly escaped in Kotlin, and the classifier normalized ISO date hyphens before matching the ISO date pattern. Corrected the delimiter and taught deadline detection to recognize the normalized ISO date form.
+- GitHub Actions run `48823556326` for source commit `43c32e7c2b4a1ea88e401a0a4bf466706f1ce461` completed successfully: unit tests, debug APK assembly, and artifact upload all passed. This includes the 40-example corpus and the date-normalization fix.
+- Documentation now records the expanded corpus size and evaluation guardrails in `docs/SIGNAL_VS_NOISE.md`.
+- A follow-up test-only commit `be12c2a0` adds confusion-matrix details to failure messages; its CI run is still in progress at the time of this log entry.
+- Metrics are a regression signal for this curated synthetic corpus only, not a representative real-world accuracy claim. The next evaluation step is a reviewed, anonymized dataset from realistic usage, with no collection or upload of user content by the test.
+- Safety/privacy scope remains unchanged: ODIN analyzes only content explicitly supplied through its existing capture/share flow. It does not read hidden app state, send messages, or perform external actions.
