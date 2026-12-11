@@ -58,6 +58,14 @@ Audit and complete the existing Chat Bridge MVP, resolve CI-proven blockers, str
 - No physical-device test was performed.
 - A successful result requires JVM unit tests and debug APK assembly to pass in the same current-source workflow.
 
+
+### Follow-up verification
+- CI run `48794594510` on application commit `cc64c07e2975933e4f38edc6a62fbaef57f0a012` completed the `Run unit tests`, `Assemble debug APK`, and `Upload debug APK` steps successfully.
+- GitHub Actions created artifact `odin-chat-bridge-debug`, artifact ID `16525914118`, size 823,938 bytes, SHA-256 `bf87689f8f049e267b8a95635eabf379a6efec276164c0208657b8185aa5265b`. It expires 2026-12-25.
+- The workflow run was still completing its post-job cleanup when checked, but the test, APK assembly, and artifact upload steps had all succeeded.
+- Commit `f5ee20e59b543998430762e551658f4812bca86b` changes only this project log after the verified application commit. A workflow for that documentation-only commit was queued.
+- This verifies CI buildability, not runtime behavior on either physical Samsung device.
+
 ### Remaining limitations
 - The current UI is a manual share/copy/paste handoff; the transfer coordinator is not yet wired into the UI.
 - Destination conversation identity is not programmatically verified.
