@@ -31,7 +31,7 @@ object SignalEngine {
     fun analyze(text: String, source: String = "user_capture", capturedAt: Long = System.currentTimeMillis()): List<SignalCandidate> {
         val seen = HashSet<String>()
         return text.lineSequence().map { it.trim().trimStart('•', '-', '*', ' ', '\t') }
-            .filter { it.length >= 8 }
+            .filter { it.length >= 4 }
             .mapNotNull { line ->
                 val normalized = line.lowercase(Locale.ROOT).replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
                 if (normalized.isBlank() || !seen.add(normalized)) return@mapNotNull null
@@ -53,8 +53,8 @@ object SignalEngine {
                     SignalCategory.UNCERTAIN -> 35
                 }
                 val urgency = if (category == SignalCategory.RISK || category == SignalCategory.DEADLINE) 25 else 0
-                val score = (40 + urgency + if (line.length in 35..240) 10 else 0 -
-                    if (category == SignalCategory.NOISE) 100 else 0).coerceIn(0, 100)
+                val score = (40 + urgency + (if (line.length in 35..240) 10 else 0) -
+                    (if (category == SignalCategory.NOISE) 100 else 0)).coerceIn(0, 100)
                 val reason = when (category) {
                     SignalCategory.RISK -> "Potential blocker or failure"
                     SignalCategory.DEADLINE -> "Time-sensitive wording detected"
