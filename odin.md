@@ -3,60 +3,64 @@
 ## Project identity
 - Repository: `eagleofthunderbolt-del/odin-chat-bridge`
 - Default branch: `main`
-- Purpose: user-controlled, on-device transfer of selected visible text between ChatGPT conversations on Android.
-- This project is separate from `hermes-bridge-diagnostic`.
+- Purpose: user-controlled transfer of selected visible text between ChatGPT conversations on Android.
+- Separate from `hermes-bridge-diagnostic`.
 
 ## Rules
-- Read this file before making repository changes.
-- Update this file after each work session with intent, exact changes, evidence, tests, and remaining limitations.
+- Read this file before repository changes.
+- Update it after each work session with intent, exact changes, evidence, tests, and remaining limitations.
 - Never claim a build, test, device behavior, or transfer succeeded without recorded evidence.
-- Keep transfers user-initiated; require review and explicit user send confirmation.
-- Fail closed when visible content or destination identity is uncertain.
-- Do not collect accessibility event content continuously or upload conversation content.
+- Keep capture and transfers user-initiated; require review and explicit user send confirmation.
+- Fail closed when the active app or visible content is uncertain.
+- Ignore accessibility event payloads and do not upload conversation content.
 - Do not modify the separate Hermes repository.
 
 ## Work session: 2026-12-11
 
 ### Intent
-Complete the existing Chat Bridge MVP, fix all CI-proven blockers, strengthen the capture and review flow, expand safety tests, and make documentation match actual behavior.
+Audit and complete the existing Chat Bridge MVP, resolve CI-proven blockers, strengthen the manual capture/review/handoff flow, expand safety tests, and align documentation with actual behavior.
 
-### Starting evidence
-- Initial source baseline: `666587b784015bea9263f6c2c0786ced41917f0b`.
-- The original CI run `48780078969` failed at Android resource merging because the accessibility description contained an apostrophe in an unquoted Android string.
-- The resource quoting fix in commit `81ce666a92f308f58d3f87953764d2331212e7ac` cleared resource merging.
-- Follow-up CI run `48794000115` then failed at Kotlin compilation. Its job log identifies the exact error: `ChatCaptureAccessibilityService.kt:25:5 'onAccessibilityButtonClicked' overrides nothing`. The prior callback signature was invalid for the compile SDK. This was a second independent blocker.
+### Evidence-driven findings
+- Baseline commit: `666587b784015bea9263f6c2c0786ced41917f0b`.
+- CI run `48780078969` proved the first build blocker: AAPT failed parsing the unquoted apostrophe in `accessibility_service_description`. The resource quote fix allowed resource merging to pass in later CI.
+- CI run `48794000115` proved a second blocker: Kotlin compilation reported `onAccessibilityButtonClicked overrides nothing`.
+- A follow-up attempt using a display-ID override also failed in run `48794371089`. Android's documented API uses `AccessibilityButtonController.registerAccessibilityButtonCallback`, not an override on `AccessibilityService`. The implementation now uses the documented controller callback. Android reference: https://developer.android.com/guide/topics/ui/accessibility/views/service#accessibility-button.
 
 ### Changes made
-- Added project rules and this evidence log.
-- Corrected Android string quoting.
-- Replaced the invalid no-argument Accessibility-button callback with the display-ID callback.
-- Restricted capture to the active window belonging to `com.openai.chatgpt`; other active apps fail closed.
-- Bounded accessibility-tree traversal by 600 nodes, depth 40, and 20,000 output characters; ignores accessibility event payloads and recycles node objects.
-- Made the review field editable and ensured copy/share use the reviewed text, not the original captured string.
-- Sanitized incoming text by removing NUL characters and enforcing the character limit.
-- Expanded state-machine tests for blank destination labels, failed-transfer restart, explicit uncertain-outcome resolution, and empty review.
-- Rewrote README and device checklist to state supported behavior and limitations accurately.
-- No automated composer manipulation, autonomous monitoring, or automatic sending was added; these are not safely supportable by the current app architecture and are outside the verified MVP.
+- Added this project log and explicit engineering/safety rules.
+- Fixed Android string-resource quoting.
+- Replaced invalid Accessibility-button method overrides with registration of `AccessibilityButtonController.AccessibilityButtonCallback` when the service connects; unregisters it when destroyed.
+- Capture checks that the active window package is `com.openai.chatgpt`; other apps fail closed.
+- Capture is triggered only by the user pressing the requested Android Accessibility button. Accessibility event payloads are ignored.
+- Bounded tree traversal to 600 nodes, depth 40, and 20,000 output characters; node objects are recycled and unstable-tree exceptions fail closed.
+- Made the review field editable; copy and share now use the reviewed text.
+- Sanitized incoming text by removing NUL characters and limiting its length.
+- Expanded state-machine tests for blank destination labels, failed-transfer restart, uncertain-outcome resolution, and empty review.
+- Rewrote README and device checklist to describe the actual workflow and its limits.
+- No automatic composer manipulation, automatic sending, background monitoring, or delivery-verification claim was added.
 
-### Commits from this work session
-- `e01dcf55d5a2ee53039fcc2477383ad8e2b01094`: add project log.
-- `81ce666a92f308f58d3f87953764d2331212e7ac`: quote Android string resource.
-- `491aeb7aa33f2f2cf281e43310a4a480eab34441`: update evidence log.
+### Commits
+- `e01dcf55d5a2ee53039fcc2477383ad8e2b01094`: project log and rules.
+- `81ce666a92f308f58d3f87953764d2331212e7ac`: Android string quoting.
+- `491aeb7aa33f2f2cf281e43310a4a480eab34441`: initial evidence update.
 - `540d9db02e599554178c64ceca3354c9c33bac20`: editable review and input sanitization.
-- `c0b8aafed8b12cba33c5c1a74d84995f350bdd4a`: callback compile fix and bounded, app-scoped capture.
-- `011147bee7f3155ba912914fe232548cd6e97de1`: expand transfer state tests.
-- Documentation and final verification updates pending.
+- `c0b8aafed8b12cba33c5c1a74d84995f350bdd4a`: app-scoped bounded capture; its callback override did not compile.
+- `011147bee7f3155ba912914fe232548cd6e97de1`: expanded state-machine tests.
+- `782d7263c6da4954f79be17c00b91fbd8df12b1a`: README workflow update.
+- `9dfdde71b11b49759b79994eb4faaaaa2361cbf6`: device-test checklist update.
+- `cc64c07e2975933e4f38edc6a62fbaef57f0a012`: replace invalid override with documented AccessibilityButtonController callback.
+- This log update follows those commits.
 
-### Verification status
-- Resource merge passed in CI run `48794000115`.
-- Kotlin compilation failed in that run due to the callback signature described above.
-- The callback fix and subsequent app/test changes have not yet been verified by CI.
-- No physical-device test was run in this session.
-- Do not claim a successful APK until a fresh CI run completes both JVM tests and debug APK assembly.
+### Verification status at log update
+- Resource parsing/merging was confirmed to pass in CI run `48794000115`.
+- The prior callback override was confirmed to fail compilation in CI run `48794371089`.
+- CI run `48794594510`, for the controller-callback fix, was still running its unit-test step when last checked. No successful build or APK is claimed.
+- No physical-device test was performed.
+- A successful result requires JVM unit tests and debug APK assembly to pass in the same current-source workflow.
 
 ### Remaining limitations
+- The current UI is a manual share/copy/paste handoff; the transfer coordinator is not yet wired into the UI.
 - Destination conversation identity is not programmatically verified.
-- ChatGPT composer interaction and delivery verification are not implemented in the app UI.
-- The transfer coordinator is a tested model but is not yet wired into the manual UI.
-- Device compatibility on the Galaxy S20 and Galaxy Tab A7 remains unverified.
-- The app is a manual share/copy/paste handoff, not an autonomous background monitor.
+- ChatGPT composer manipulation and delivery verification are not implemented.
+- Physical-device compatibility on Galaxy S20 and Galaxy Tab A7 is unverified.
+- The app is not an autonomous background ChatGPT monitor.
