@@ -29,6 +29,13 @@ class SignalChangeDetectorTest {
         assertEquals(SignalChangeType.CONFLICT, SignalChangeDetector.analyze(listOf(old, new))[new.id]?.type)
     }
 
+    @Test fun doesNotTreatLeadingNoReplyMarkerAsNegation() {
+        val old = item("The tablet can connect.", "capture-a", 1)
+        val new = item("No, the tablet can connect.", "capture-b", 2)
+        assertNull(SignalChangeDetector.analyze(listOf(old, new))[new.id]
+            ?.takeIf { it.type == SignalChangeType.CONFLICT })
+    }
+
     @Test fun recognizesCannotAsNegation() {
         val old = item("The tablet can connect.", "capture-a", 1)
         val new = item("The tablet cannot connect.", "capture-b", 2)
