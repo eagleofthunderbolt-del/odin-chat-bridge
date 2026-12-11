@@ -107,3 +107,13 @@ This file is the single location for ODIN development collaboration logs and han
 - Updated the signal/noise specification status to reflect the implemented local classifier, inbox, cross-capture comparison, contradiction review hints, and reversible dismissal archive.
 - CI validation passed for the implementation commit in run `48819167768` (unit tests, debug APK assembly, and artifact upload). The newest run `48819366127` is a documentation-only follow-up and remains in progress.
 - Physical-device behavior remains unverified; no claim of tablet installation or live-device testing is made.
+
+
+## 2026-12-11 — Structured fact comparison
+
+- Reviewed external memory, current collaboration history, the signal specification, and the active detector before changing code.
+- Added a narrow subject-relation-value fact-frame pass for common statements using relations such as uses, supports, requires, and simple copula forms.
+- The detector now links updates by matching subject and predicate while preserving the changed value as a change candidate. This handles long replacement values where raw word-overlap scoring can miss the relationship.
+- Added tests for low-overlap database-cluster value changes and technology/storage changes.
+- Updated the signal specification to state current implementation status and explicitly document limitations: this is deterministic heuristic extraction, not a general semantic model; it does not resolve arbitrary paraphrases or prove mutual exclusivity.
+- Validation: CI triggered by source/test commits `0e4d3283` and `7430b4cd`; awaiting final workflow result. No new APK is claimed until CI completes.
