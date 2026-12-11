@@ -90,6 +90,17 @@ class SignalNoiseEngineTest {
         assertEquals(5, item.urgency)
     }
 
+    @Test fun deadlineDiscussionWithoutDateIsNotAnObligation() {
+        val item = engine.analyze("The deadline is an important project concept.", "fp-deadline-concept", 1L).items.single()
+        assertEquals(SignalCategory.REFERENCE, item.category)
+        assertEquals(0, item.urgency)
+    }
+
+    @Test fun namedWeekdayDeadlineIsRecognized() {
+        val item = engine.analyze("The report deadline is Friday.", "tp-weekday", 1L).items.single()
+        assertEquals(SignalCategory.DEADLINE, item.category)
+    }
+
     @Test fun explicitBuildFailureStillCountsAsRisk() {
         val item = engine.analyze("Build failed on the latest commit.", "tp-risk", 1L).items.single()
         assertEquals(SignalCategory.RISK, item.category)
