@@ -68,3 +68,13 @@ This file is the single location for ODIN development collaboration logs and han
 - APK SHA-256: `5e37e810fba584779bde6e3ed5a476a9fe2da25eac0498307764d5e82415b1e8`.
 - Artifact corresponds to the tested code commit `606ddeb6`. The current main HEAD `30e3e650` adds only this collaboration-log update on top of that code commit.
 - Status: CI-validated debug APK is available. It has not been installed or device-tested here; it is not a release-signed APK.
+
+
+## 2026-12-11 — Signal history and recovery
+
+- Reviewed external project memory and the signal/noise specification before continuing.
+- Added conservative cross-capture comparison labels for new, repeated, changed, and possible direct-negation conflict statements. Comparisons are limited to distinct explicit captures; they do not claim semantic certainty.
+- Added regression tests for repeats, direct-negation conflicts, similar changed statements, and same-capture isolation.
+- Added a dismissed-items view and one-tap restore to the active Signal Inbox. Dismissal remains reversible; no evidence is deleted by the UI.
+- Validation: the prior signal-engine CI failure was superseded by successful run 48818126347 for commit 606ddeb6; tests, debug APK assembly, and artifact upload all passed. New history/recovery changes require their own CI run.
+- Safety/privacy boundary: comparisons use only text explicitly captured/shared into ODIN and remain on-device.
