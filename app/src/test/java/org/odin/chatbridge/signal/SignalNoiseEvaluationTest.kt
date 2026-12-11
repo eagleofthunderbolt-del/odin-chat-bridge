@@ -68,8 +68,8 @@ class SignalNoiseEvaluationTest {
                 String.format(Locale.ROOT, "%.2f", recall) + " f1=" +
                 String.format(Locale.ROOT, "%.2f", f1) + " TP=" + tp +
                 " FP=" + (predicted - tp) + " FN=" + (actual - tp))
-            assertTrue(category.toString() + " recall below 0.80", recall >= 0.80)
-            assertTrue(category.toString() + " precision below 0.80", precision >= 0.80)
+            assertTrue(category.toString() + " recall below 0.80: " + recall + " matrix=" + matrix, recall >= 0.80)
+            assertTrue(category.toString() + " precision below 0.80: " + precision + " matrix=" + matrix, precision >= 0.80)
         }
 
         val macroF1 = f1Scores.average()
