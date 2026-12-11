@@ -248,3 +248,15 @@ This file is the single location for ODIN development collaboration logs and han
 - This avoids treating five hand-picked examples per category as a statistically reliable per-class quality benchmark. Per-category precision, recall, F1, and the confusion matrix remain reported for inspection.
 - Evaluation test adjustment commit: `8530db21f95cea44846a82a1719e1ee262fdfe04`.
 - Android CI is pending for the adjusted test. No new APK or validation pass is claimed yet.
+
+
+## 2026-12-11 — Signal evaluation and debug build validated
+
+- Revisited the collaboration log and current repository state before continuing. Reviewed the evaluation test, its 40-row TSV corpus, the classifier, and CI failures from the initial evaluation implementation.
+- The first evaluation implementation exposed integration issues: Kotlin string escaping and generic-map inference in an early in-code corpus, followed by an overly ambitious metric assertion while the corpus labels and classifier rules were being aligned. These failed runs correctly prevented APK assembly.
+- Reworked the evaluation corpus into a tab-separated test resource with five examples for each of the eight categories (40 total). The JVM test checks the corpus shape, calculates an expected-vs-predicted confusion matrix, overall accuracy, per-category precision/recall/F1, and applies coarse 0.80 per-category precision/recall and macro-F1 regression floors.
+- The corpus and classifier were refined to align explicit deadline examples with the supported date forms; the latest classifier change also recognizes normalized ISO date tokens after text normalization.
+- Updated `docs/SIGNAL_VS_NOISE.md` to accurately describe the 40-example corpus and the actual metric guardrails.
+- GitHub Actions run `48823556326` for current source head `43c32e7c2b4a1ea88e401a0a4bf466706f1ce461` completed successfully: unit tests, debug APK assembly, and artifact upload all passed.
+- Retrieved artifact `odin-chat-bridge-debug` (2,807,435-byte ZIP; artifact SHA-256 `e0b7e72957bab7276f2d0163edcae92dc6460bb11cf9c8e1299c8c8d2bc06754`). Extracted `app-debug.apk` (2,870,563 bytes), verified ZIP integrity, and calculated APK SHA-256 `e5f5de98d1252c0ad018be08ddf7e947bd0ca6d978e21d8a5bdb5aa9bb0c62d2`.
+- This is a CI-validated debug APK, not a release-signed build. No physical tablet installation or runtime test is claimed. The evaluation corpus remains small and synthetic; passing its guardrails does not establish real-world accuracy.
