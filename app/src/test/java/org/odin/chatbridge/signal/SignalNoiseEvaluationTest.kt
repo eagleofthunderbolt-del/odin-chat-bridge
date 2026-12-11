@@ -15,7 +15,7 @@ class SignalNoiseEvaluationTest {
             ?: error("Missing signal-evaluation-corpus.tsv test resource")
         val samples = stream.bufferedReader().useLines { lines ->
             lines.filter { it.isNotBlank() && !it.startsWith("#") }.map { line ->
-                val fields = line.split('\\t', limit = 2)
+                val fields = line.split('\t', limit = 2)
                 require(fields.size == 2) { "Invalid corpus row: " + line }
                 Sample(SignalCategory.valueOf(fields[0]), fields[1])
             }.toList()
