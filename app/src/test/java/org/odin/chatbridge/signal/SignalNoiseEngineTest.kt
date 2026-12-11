@@ -50,6 +50,13 @@ class SignalNoiseEngineTest {
         assertTrue(engine.analyze("  \n ", "empty", 1L).items.isEmpty())
     }
 
+    @Test fun pinnedTopicDoesNotPromoteBoilerplateNoise() {
+        val item = engine.analyze("Subscribe now for ODIN updates.", "pinned-noise", 1L, setOf("ODIN")).items.single()
+        assertEquals(SignalCategory.NOISE, item.category)
+        assertFalse(item.pinned)
+        assertEquals(0, item.relevance)
+    }
+
     @Test fun uncertainQuestionIsNotPromotedAsFact() {
         val item = engine.analyze("Could this be the cause?", "q", 1L).items.single()
         assertEquals(SignalCategory.UNCERTAIN, item.category)
