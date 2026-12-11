@@ -144,3 +144,11 @@ This file is the single location for ODIN development collaboration logs and han
 - GitHub artifact `odin-chat-bridge-debug` was produced (2,806,150 bytes; archive SHA-256 `5cca334cf60bb187d5a5bcef0e4f96b44bc15dfa54cc88bd15a92717bf8dd2a3`).
 - The unique capture ID fix is CI-validated. The artifact is a debug build; no physical tablet installation or runtime test is claimed.
 - Follow-up review confirms the app computes change labels from the stored active and dismissed capture history, preserving cross-capture provenance for comparison.
+
+
+## 2026-12-11 — Signal comparison evidence made inspectable
+
+- Improved the Signal Inbox detail view so a candidate marked CHANGED, UNCHANGED, or POTENTIAL CONFLICT can show the earlier evidence it was compared against.
+- The detail now displays the related original text, source ID, and capture time when a related candidate exists. This makes heuristic labels auditable instead of asking the user to trust a badge.
+- The comparison remains informational only; it does not merge evidence or trigger actions.
+- Validation: Android CI triggered by UI commit `878e1cda9edeebd0e3815987682d2e3986fab616`; awaiting unit tests and APK assembly.
