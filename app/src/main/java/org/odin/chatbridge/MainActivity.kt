@@ -20,9 +20,8 @@ import android.widget.TextView
 import android.widget.Toast
 import org.odin.chatbridge.background.BackgroundWorkScheduler
 import org.odin.chatbridge.notifications.BackgroundTaskNotifier
-import org.odin.chatbridge.signal.SignalEngine
+import org.odin.chatbridge.signal.SignalNoiseEngine
 import org.odin.chatbridge.signal.SignalInboxStore
-import org.odin.chatbridge.signal.SignalCandidate
 
 /**
  * User-controlled review and handoff screen.
@@ -84,7 +83,7 @@ class MainActivity : Activity() {
         } ?: return
 
         transferText = incoming.replace("\u0000", "").take(MAX_TEXT_CHARS).trim()
-        SignalInboxStore.add(this, SignalEngine.analyze(transferText, "explicit_capture"))
+        SignalInboxStore.add(this, SignalNoiseEngine().analyze(transferText, "explicit_capture", System.currentTimeMillis()).items)
     }
 
     private fun reviewedText(): String = editor.text.toString().take(MAX_TEXT_CHARS).trim()
@@ -311,14 +310,14 @@ class MainActivity : Activity() {
             return
         }
         val labels = items.take(30).map {
-            "${it.category} • ${it.score}/100 • ${it.confidence}% confidence\\n${it.summary}"
+            "${it.category} • ${it.score}/20 • ${(it.confidence * 100).toInt()}% confidence\\n${it.summary}"
         }.toTypedArray()
         AlertDialog.Builder(this).setTitle("Signal inbox (${items.size})")
             .setItems(labels) { _, index ->
                 val item = items[index]
                 AlertDialog.Builder(this)
-                    .setTitle(item.category.name + " • " + item.confidence + "% confidence")
-                    .setMessage(item.reason + "\\n\\nEvidence:\\n" + item.evidence + "\\n\\nSource: " + item.source)
+                    .setTitle(item.category.name + " • " + (item.confidence * 100).toInt() + "% confidence")
+                    .setMessage(item.explanation + "\\n\\nEvidence:\\n" + item.evidence.originalText + "\\n\\nSource: " + item.evidence.sourceId)
                     .setNeutralButton(if (item.pinned) "Unpin" else "Pin") { _, _ ->
                         SignalInboxStore.update(this, item.copy(pinned = !item.pinned))
                         showSignalInbox()
