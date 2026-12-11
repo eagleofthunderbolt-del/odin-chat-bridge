@@ -227,3 +227,14 @@ This file is the single location for ODIN development collaboration logs and han
 - The corpus is small, curated, synthetic, and balanced. Its metrics must not be presented as representative real-world accuracy or used to claim model calibration. Reviewed, anonymized real examples are needed before meaningful threshold tuning.
 - Earlier date-evidence deadline fixes and the preceding classifier precision changes are CI-validated in runs `48822605458`, `48822611828`, `48822631543`, `48822651215`, and `48822673428` (all completed successfully).
 - Validation for the new evaluation test and documentation is pending CI. No new APK or device test is claimed.
+
+
+## 2026-12-11 — Imperative action detection precision
+
+- Rechecked the external collaboration log and signal/noise specification before continuing.
+- Confirmed the explicit-date deadline refinement and polite-request refinement passed Android CI, including unit tests, debug APK assembly, and artifact upload (runs `48822673428` and `48822562133`).
+- Added bounded sentence-initial imperative recognition for supported action verbs, so direct requests such as “Run unit tests before merge” can be surfaced even without “please”.
+- Added a positive regression test for a direct imperative and a negative test ensuring an explanatory sentence (“The guide explains how to run unit tests”) remains a reference.
+- Source commit: `79f9b93337d2e6e6819061a45de6e1b849273a0a`; test commit: `0058f571d6fcd23354d72614dbde1f1e003a6152`.
+- Android CI is triggered by these changes; validation is pending. No new APK is claimed until the workflow completes.
+- Scope remains limited to text explicitly supplied to ODIN. This adds bounded phrase recognition, not general intent understanding.
