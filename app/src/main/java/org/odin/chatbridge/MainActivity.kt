@@ -1,6 +1,7 @@
 package org.odin.chatbridge
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -25,6 +26,7 @@ class MainActivity : Activity() {
     private var transferText: String = ""
     private lateinit var editor: EditText
     private lateinit var statusView: TextView
+    private lateinit var verifyButton: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,13 +70,16 @@ class MainActivity : Activity() {
             !pending.isNullOrBlank() && expiresAt > System.currentTimeMillis() ->
                 "Draft waiting. In ChatGPT, choose the destination conversation, focus its empty message box, then press Android's Accessibility button. Odin will only insert text, never send."
             result == RESULT_INSERTED ->
-                "Draft inserted into the focused empty composer. Check the conversation and message, then press Send yourself."
+                "Draft inserted. Check the conversation, press Send yourself, then return here and confirm the sent message is visible."
+            result == RESULT_VERIFIED ->
+                "Delivery manually verified by you."
             result == RESULT_UNSAFE_TARGET ->
                 "Draft not inserted: Odin could not confirm one focused, empty message field. Nothing was changed."
             result == RESULT_EXPIRED ->
                 "The prepared draft expired. Prepare it again if needed."
             else -> "No draft is waiting."
         }
+        if (::verifyButton.isInitialized) verifyButton.isEnabled = result == RESULT_INSERTED
     }
 
     private fun render() {
@@ -126,6 +131,25 @@ class MainActivity : Activity() {
             setPadding(0, 12, 0, 12)
         }
         root.addView(statusView)
+
+        verifyButton = Button(this).apply {
+            text = "Confirm sent message is visible"
+            isEnabled = false
+            setOnClickListener {
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Verify delivery")
+                    .setMessage("Only confirm after you have pressed Send in ChatGPT and personally checked that the message is visible in the intended conversation.")
+                    .setNegativeButton("Not yet", null)
+                    .setPositiveButton("I checked") { _, _ ->
+                        getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
+                            .putString(KEY_LAST_RESULT, RESULT_VERIFIED)
+                            .apply()
+                        updateStatus()
+                    }
+                    .show()
+            }
+        }
+        root.addView(verifyButton)
 
         root.addView(Button(this).apply {
             text = "Prepare draft in ChatGPT"
@@ -225,6 +249,7 @@ class MainActivity : Activity() {
         const val RESULT_INSERTED = "inserted"
         const val RESULT_UNSAFE_TARGET = "unsafe_target"
         const val RESULT_EXPIRED = "expired"
+        const val RESULT_VERIFIED = "verified"
         private const val CHATGPT_PACKAGE = "com.openai.chatgpt"
         private const val DRAFT_TTL_MS = 10 * 60 * 1000L
         private const val MAX_TEXT_CHARS = 20_000
