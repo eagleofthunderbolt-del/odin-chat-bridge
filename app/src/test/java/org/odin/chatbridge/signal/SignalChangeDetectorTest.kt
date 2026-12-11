@@ -1,0 +1,36 @@
+package org.odin.chatbridge.signal
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class SignalChangeDetectorTest {
+    private fun item(text: String, source: String, time: Long, offset: Int = 0): SignalCandidate =
+        SignalNoiseEngine().analyze(text, source, time).items.single().copy(
+            id = "$source:$offset",
+            evidence = SignalEvidence(source, time, text, offset, offset + text.length)
+        )
+
+    @Test fun recognizesExactRepeatAcrossCaptures() {
+        val old = item("The app uses local storage.", "capture-a", 1)
+        val new = item("The app uses local storage.", "capture-b", 2)
+        assertEquals(SignalChangeType.UNCHANGED, SignalChangeDetector.analyze(listOf(old, new))[new.id]?.type)
+    }
+
+    @Test fun flagsDirectNegationAsPotentialConflict() {
+        val old = item("Use cloud storage.", "capture-a", 1)
+        val new = item("Do not use cloud storage.", "capture-b", 2)
+        assertEquals(SignalChangeType.CONFLICT, SignalChangeDetector.analyze(listOf(old, new))[new.id]?.type)
+    }
+
+    @Test fun flagsSimilarUpdatedStatementAsChange() {
+        val old = item("The project deadline is Friday.", "capture-a", 1)
+        val new = item("The project deadline is Monday.", "capture-b", 2)
+        assertEquals(SignalChangeType.CHANGED, SignalChangeDetector.analyze(listOf(old, new))[new.id]?.type)
+    }
+
+    @Test fun doesNotCompareSentencesFromSameCapture() {
+        val first = item("Use local storage.", "capture-a", 1)
+        val second = item("Use cloud storage.", "capture-a", 1, 50)
+        assertEquals(SignalChangeType.NEW, SignalChangeDetector.analyze(listOf(first, second))[second.id]?.type)
+    }
+}
