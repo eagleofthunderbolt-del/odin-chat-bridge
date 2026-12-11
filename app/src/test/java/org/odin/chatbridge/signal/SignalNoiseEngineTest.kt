@@ -55,4 +55,37 @@ class SignalNoiseEngineTest {
         assertEquals(SignalCategory.UNCERTAIN, item.category)
         assertTrue(item.confidence < 0.6)
     }
+
+    @Test fun doesNotPromoteGeneralDiscussionOfDeadlines() {
+        val item = engine.analyze("The article reviews deadlines in software projects.", "fp-deadline", 1L).items.single()
+        assertEquals(SignalCategory.REFERENCE, item.category)
+        assertEquals(0, item.urgency)
+    }
+
+    @Test fun doesNotTreatEveryUseOfMustAsAnAction() {
+        val item = engine.analyze("The report explains what users must consider.", "fp-action", 1L).items.single()
+        assertEquals(SignalCategory.REFERENCE, item.category)
+    }
+
+    @Test fun doesNotTreatHistoricalFailureAsCurrentRisk() {
+        val item = engine.analyze("Historical systems failed in several different ways.", "fp-risk", 1L).items.single()
+        assertEquals(SignalCategory.REFERENCE, item.category)
+    }
+
+    @Test fun ordinaryDateMentionDoesNotCreateUrgency() {
+        val item = engine.analyze("The overview of today's interface is ready.", "fp-urgency", 1L).items.single()
+        assertEquals(0, item.urgency)
+    }
+
+    @Test fun explicitDueDateStillCountsAsDeadline() {
+        val item = engine.analyze("The report is due by tomorrow.", "tp-deadline", 1L).items.single()
+        assertEquals(SignalCategory.DEADLINE, item.category)
+        assertEquals(5, item.urgency)
+    }
+
+    @Test fun explicitBuildFailureStillCountsAsRisk() {
+        val item = engine.analyze("Build failed on the latest commit.", "tp-risk", 1L).items.single()
+        assertEquals(SignalCategory.RISK, item.category)
+    }
+
 }
