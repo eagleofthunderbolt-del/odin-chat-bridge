@@ -67,7 +67,7 @@ class MainActivity : Activity() {
         val pending = prefs.getString(KEY_PENDING_DRAFT, null)
         val expiresAt = prefs.getLong(KEY_DRAFT_EXPIRES, 0L)
         val result = prefs.getString(KEY_LAST_RESULT, null)
-        statusView.text = when {
+        val draftStatus = when {
             !pending.isNullOrBlank() && expiresAt > System.currentTimeMillis() ->
                 "Draft waiting. In ChatGPT, choose the destination conversation, focus its empty message box, then press Android's Accessibility button. Odin will only insert text, never send."
             result == RESULT_INSERTED ->
@@ -80,6 +80,11 @@ class MainActivity : Activity() {
                 "The prepared draft expired. Prepare it again if needed."
             else -> "No draft is waiting."
         }
+        val latestTask = BackgroundWorkScheduler.getRecentTasks(this).firstOrNull()
+        val taskStatus = latestTask?.let {
+            "\\nBackground task: ${it.type} | ${it.status} | attempts: ${it.attempts + if (it.status == "RUNNING") 1 else 0}"
+        } ?: "\\nBackground task queue: idle"
+        statusView.text = draftStatus + taskStatus
         if (::verifyButton.isInitialized) verifyButton.isEnabled = result == RESULT_INSERTED
     }
 
