@@ -307,11 +307,12 @@ class MainActivity : Activity() {
         val items = SignalInboxStore.recent(this)
         if (items.isEmpty()) {
             AlertDialog.Builder(this).setTitle("Signal inbox")
-                .setMessage("No signals yet. Capture or share text into ODIN to analyze it locally.")
+                .setMessage("No active signals. Capture or share text into ODIN, or restore a dismissed item.")
+                .setNeutralButton("Dismissed (${SignalInboxStore.allDismissed(this).size})") { _, _ -> showDismissedSignals() }
                 .setPositiveButton("Close", null).show()
             return
         }
-        val changes = SignalChangeDetector.analyze(items)
+        val changes = SignalChangeDetector.analyze(SignalInboxStore.all(this))
         val labels = items.take(30).map { item ->
             val marker = when (changes[item.id]?.type) {
                 SignalChangeType.CONFLICT -> " • POTENTIAL CONFLICT"
