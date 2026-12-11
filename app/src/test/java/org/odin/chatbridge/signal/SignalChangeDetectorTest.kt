@@ -1,6 +1,7 @@
 package org.odin.chatbridge.signal
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class SignalChangeDetectorTest {
@@ -16,9 +17,21 @@ class SignalChangeDetectorTest {
         assertEquals(SignalChangeType.UNCHANGED, SignalChangeDetector.analyze(listOf(old, new))[new.id]?.type)
     }
 
-    @Test fun flagsDirectNegationAsPotentialConflict() {
+    @Test fun flagsDirectNegationDespiteAuxiliaryVerb() {
         val old = item("Use cloud storage.", "capture-a", 1)
         val new = item("Do not use cloud storage.", "capture-b", 2)
+        assertEquals(SignalChangeType.CONFLICT, SignalChangeDetector.analyze(listOf(old, new))[new.id]?.type)
+    }
+
+    @Test fun recognizesCommonNegativeContractions() {
+        val old = item("The app is supported.", "capture-a", 1)
+        val new = item("The app isn't supported.", "capture-b", 2)
+        assertEquals(SignalChangeType.CONFLICT, SignalChangeDetector.analyze(listOf(old, new))[new.id]?.type)
+    }
+
+    @Test fun recognizesCannotAsNegation() {
+        val old = item("The tablet can connect.", "capture-a", 1)
+        val new = item("The tablet cannot connect.", "capture-b", 2)
         assertEquals(SignalChangeType.CONFLICT, SignalChangeDetector.analyze(listOf(old, new))[new.id]?.type)
     }
 
@@ -32,5 +45,11 @@ class SignalChangeDetectorTest {
         val first = item("Use local storage.", "capture-a", 1)
         val second = item("Use cloud storage.", "capture-a", 1, 50)
         assertEquals(SignalChangeType.NEW, SignalChangeDetector.analyze(listOf(first, second))[second.id]?.type)
+    }
+
+    @Test fun doesNotInventConflictWithoutExplicitNegation() {
+        val old = item("The project uses cloud storage.", "capture-a", 1)
+        val new = item("The project uses local storage.", "capture-b", 2)
+        assertNull(SignalChangeDetector.analyze(listOf(old, new))[new.id]?.takeIf { it.type == SignalChangeType.CONFLICT })
     }
 }
