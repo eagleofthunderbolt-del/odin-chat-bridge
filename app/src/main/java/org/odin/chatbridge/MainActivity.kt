@@ -329,7 +329,27 @@ class MainActivity : Activity() {
                 val item = items[index]
                 AlertDialog.Builder(this)
                     .setTitle(item.category.name + " • " + (item.confidence * 100).toInt() + "% confidence")
-                    .setMessage(item.explanation + "\n\nEvidence:\n" + item.evidence.originalText + "\n\nSource: " + item.evidence.sourceId)
+                    .setMessage(buildString {
+                        append(item.explanation)
+                        append("\\n\\nCurrent evidence:\\n")
+                        append(item.evidence.originalText)
+                        append("\\n\\nSource: ")
+                        append(item.evidence.sourceId)
+                        val change = changes[item.id]
+                        val related = change?.relatedCandidateId?.let { relatedId ->
+                            SignalInboxStore.all(this@MainActivity).firstOrNull { it.id == relatedId }
+                        }
+                        if (related != null) {
+                            append("\\n\\nCompared with earlier evidence (")
+                            append(change.type.name)
+                            append("):\\n")
+                            append(related.evidence.originalText)
+                            append("\\n\\nEarlier source: ")
+                            append(related.evidence.sourceId)
+                            append("\\nCaptured: ")
+                            append(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(related.evidence.capturedAtEpochMs)))
+                        }
+                    })
                     .setNeutralButton(if (item.pinned) "Unpin" else "Pin") { _, _ ->
                         SignalInboxStore.update(this, item.copy(pinned = !item.pinned))
                         showSignalInbox()
