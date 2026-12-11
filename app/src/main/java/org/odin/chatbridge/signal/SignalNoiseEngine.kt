@@ -122,7 +122,8 @@ class SignalNoiseEngine {
             SignalCategory.RISK
         containsAny(text, listOf("changed", "updated", "replaced", "now uses", "no longer", "instead of")) ->
             SignalCategory.CHANGE
-        containsAny(text, listOf("todo:", "to do:", "action:", "please ", "remember to ", "next step", "i will ", "we should ", "you must ", "we must ", "must:")) ->
+        containsAny(text, listOf("todo:", "to do:", "action:", "remember to ", "next step", "i will ", "we should ", "you must ", "we must ", "must:")) ||
+            Regex("\\bplease\\s+(?:update|review|send|check|add|remove|create|test|run|confirm|prepare|fix|install|open|close|compare|document|build|deploy|share|verify|choose|select|read|write|submit|attach|reply|schedule|cancel|restore|enable|disable)\\b").containsMatchIn(text) ->
             SignalCategory.ACTION
         isQuestion && !containsAny(text, listOf("what is", "who is", "where is")) -> SignalCategory.UNCERTAIN
         text.split(Regex("\\s+")).size <= 2 -> SignalCategory.UNCERTAIN
