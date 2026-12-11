@@ -216,3 +216,14 @@ This file is the single location for ODIN development collaboration logs and han
 - Added regression coverage for non-obligation deadline discussion, named weekday deadlines, and colon-style deadline labels while retaining the existing due-tomorrow positive control.
 - Source commits: `8c1b34dd`, `5267b218`; test commits: `aa5b9cde`, `0f318bf`.
 - Android CI has been triggered by the source and test commits; validation is pending. This is rule-based precision work, not a measured precision/recall result.
+
+
+## 2026-12-11 — Labeled signal evaluation baseline
+
+- Rechecked the external collaboration log, active classifier, existing regression tests, and current branch/CI before implementing the evaluation pass.
+- Added a synthetic hand-labelled corpus with four examples for each of the eight signal categories.
+- Added a JVM evaluation test that emits an expected-vs-predicted confusion matrix, overall accuracy, and per-category precision, recall, and F1. A 75% accuracy floor is used only as a coarse regression guard.
+- Documented the corpus size, reporting format, and limitations in `docs/SIGNAL_VS_NOISE.md`.
+- The corpus is small, curated, synthetic, and balanced. Its metrics must not be presented as representative real-world accuracy or used to claim model calibration. Reviewed, anonymized real examples are needed before meaningful threshold tuning.
+- Earlier date-evidence deadline fixes and the preceding classifier precision changes are CI-validated in runs `48822605458`, `48822611828`, `48822631543`, `48822651215`, and `48822673428` (all completed successfully).
+- Validation for the new evaluation test and documentation is pending CI. No new APK or device test is claimed.
