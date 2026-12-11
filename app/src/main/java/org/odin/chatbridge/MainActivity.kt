@@ -1,11 +1,14 @@
 package org.odin.chatbridge
 
+import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Bundle
+import android.content.pm.PackageManager
+import android.os.Build
 import android.text.InputType
 import android.view.Gravity
 import android.view.ViewGroup
@@ -16,6 +19,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import org.odin.chatbridge.background.BackgroundWorkScheduler
+import org.odin.chatbridge.notifications.BackgroundTaskNotifier
 
 /**
  * User-controlled review and handoff screen.
@@ -45,6 +49,25 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         if (::statusView.isInitialized) updateStatus()
+    }
+
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_NOTIFICATIONS) {
+            if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+                BackgroundTaskNotifier.setEnabled(this, true)
+                Toast.makeText(this, "Background notifications enabled.", Toast.LENGTH_SHORT).show()
+            } else {
+                BackgroundTaskNotifier.setEnabled(this, false)
+                Toast.makeText(this, "Notification permission was not granted.", Toast.LENGTH_LONG).show()
+            }
+            render()
+        }
     }
 
     private fun handleIncomingIntent(intent: Intent?) {
@@ -227,6 +250,27 @@ class MainActivity : Activity() {
             }
         })
         root.addView(Button(this).apply {
+            text = if (BackgroundTaskNotifier.isEnabled(this@MainActivity)) {
+                "Background notifications: ON"
+            } else {
+                "Enable background notifications"
+            }
+            setOnClickListener {
+                if (BackgroundTaskNotifier.isEnabled(this@MainActivity)) {
+                    BackgroundTaskNotifier.setEnabled(this@MainActivity, false)
+                    Toast.makeText(this@MainActivity, "Background notifications disabled.", Toast.LENGTH_SHORT).show()
+                    render()
+                } else if (Build.VERSION.SDK_INT >= 33 &&
+                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
+                } else {
+                    BackgroundTaskNotifier.setEnabled(this@MainActivity, true)
+                    Toast.makeText(this@MainActivity, "Background notifications enabled.", Toast.LENGTH_SHORT).show()
+                    render()
+                }
+            }
+        })
+        root.addView(Button(this).apply {
             text = "Background task manager"
             setOnClickListener { showBackgroundTaskManager() }
         })
@@ -311,6 +355,7 @@ class MainActivity : Activity() {
         const val RESULT_VERIFIED = "verified"
         private const val CHATGPT_PACKAGE = "com.openai.chatgpt"
         private const val DRAFT_TTL_MS = 10 * 60 * 1000L
+        private const val REQUEST_NOTIFICATIONS = 4102
         private const val MAX_TEXT_CHARS = 20_000
     }
 }
