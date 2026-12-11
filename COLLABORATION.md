@@ -28,3 +28,14 @@ This file is the single location for ODIN development collaboration logs and han
 - Safety boundary unchanged: this does not monitor ChatGPT in the background, infer hidden app state, press Send, or perform external actions.
 - Status: implementation committed; Android CI validation pending.
 - Reference: `docs/SIGNAL_VS_NOISE.md`.
+
+
+## 2026-12-11 — Signal/noise engine MVP
+
+- Implemented `app/src/main/java/org/odin/chatbridge/signal/SignalNoiseEngine.kt` as a deterministic, pure Kotlin first-pass classifier for explicitly supplied text.
+- Added categories for action, decision, deadline, change, risk, reference, noise, and uncertain content.
+- Added source IDs, capture timestamps, original evidence spans, explainable relevance/urgency ranking, separate confidence values, user-pinned topic boosts, and exact-duplicate grouping with a duplicate count.
+- Added JVM tests covering classification, evidence offsets, deadline ranking, duplicate grouping, boilerplate noise, pinned topics, blank input, and uncertain questions.
+- Commits: `430014492810a949a65cc93edcdbb1e38ec2b112` (engine), `de5d46513ff26f1dcaa1eb561d0b333b6974deb3` (tests), `e202c00a3d030463284360083bacb53d8d050f9d` (newline test correction).
+- Verification status: source and tests committed; CI has been triggered by the pushes but no successful run has yet been confirmed. No APK or device behavior is claimed.
+- Limitations: this is a deterministic MVP, not semantic AI; conflict detection, persistent Signal Inbox UI, user dismiss/pin/correct controls, and integration into the capture/review flow remain outstanding. It does not read ChatGPT in the background or perform external actions.
