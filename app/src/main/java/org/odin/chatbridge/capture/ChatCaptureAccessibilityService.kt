@@ -6,8 +6,8 @@ import android.view.accessibility.AccessibilityNodeInfo
 import org.odin.chatbridge.MainActivity
 
 /**
- * User-triggered capture only. No text is collected from accessibility events.
- * A capture happens only when the user presses the system accessibility button.
+ * User-triggered capture only. Accessibility events are deliberately ignored.
+ * Capture is rejected unless ChatGPT is the active window.
  */
 class ChatCaptureAccessibilityService : AccessibilityService() {
 
@@ -17,12 +17,7 @@ class ChatCaptureAccessibilityService : AccessibilityService() {
 
     override fun onInterrupt() = Unit
 
-    override fun onServiceConnected() {
-        super.onServiceConnected()
-        // Requesting the accessibility button is declared in service metadata.
-    }
-
-    override fun onAccessibilityButtonClicked() {
+    override fun onAccessibilityButtonClicked(displayId: Int) {
         val captured = captureVisibleText()
         if (captured.isBlank()) return
 
@@ -33,26 +28,51 @@ class ChatCaptureAccessibilityService : AccessibilityService() {
     }
 
     private fun captureVisibleText(): String {
-        val parts = LinkedHashSet<String>()
         val root = rootInActiveWindow ?: return ""
-        collectText(root, parts)
-        return parts.joinToString("\n").take(MAX_CAPTURE_CHARS).trim()
+        return try {
+            if (root.packageName?.toString() != CHATGPT_PACKAGE) return ""
+            val parts = LinkedHashSet<String>()
+            val visited = intArrayOf(0)
+            collectText(root, parts, depth = 0, visited = visited)
+            parts.joinToString("\n").take(MAX_CAPTURE_CHARS).trim()
+        } catch (_: RuntimeException) {
+            // UI trees can change while being traversed. Never crash or return partial
+            // content from an unstable tree.
+            ""
+        } finally {
+            root.recycle()
+        }
     }
 
-    private fun collectText(node: AccessibilityNodeInfo, output: MutableSet<String>) {
-        val text = node.text?.toString()?.trim()
-        if (!text.isNullOrEmpty()) output.add(text)
-        val description = node.contentDescription?.toString()?.trim()
-        if (!description.isNullOrEmpty()) output.add(description)
+    private fun collectText(
+        node: AccessibilityNodeInfo,
+        output: MutableSet<String>,
+        depth: Int,
+        visited: IntArray
+    ) {
+        if (depth > MAX_TREE_DEPTH || visited[0] >= MAX_TREE_NODES) return
+        visited[0]++
+        if (!node.isVisibleToUser) return
+
+        node.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }?.let(output::add)
+        node.contentDescription?.toString()?.trim()
+            ?.takeIf { it.isNotEmpty() }?.let(output::add)
+
         for (index in 0 until node.childCount) {
-            node.getChild(index)?.let { child ->
-                collectText(child, output)
+            if (visited[0] >= MAX_TREE_NODES) break
+            val child = node.getChild(index) ?: continue
+            try {
+                collectText(child, output, depth + 1, visited)
+            } finally {
                 child.recycle()
             }
         }
     }
 
     companion object {
+        private const val CHATGPT_PACKAGE = "com.openai.chatgpt"
         private const val MAX_CAPTURE_CHARS = 20_000
+        private const val MAX_TREE_NODES = 600
+        private const val MAX_TREE_DEPTH = 40
     }
 }
