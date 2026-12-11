@@ -1,6 +1,6 @@
 # Signal vs. Noise: ODIN Intelligence Layer
 
-Status: design specification (not yet implemented)
+Status: implemented MVP; Android CI validation passed for the current signal/history feature set. Physical-device validation remains outstanding.
 Owner: ODIN
 Principle: **Detect the signal. Preserve the evidence. Never confuse confidence with permission.**
 
