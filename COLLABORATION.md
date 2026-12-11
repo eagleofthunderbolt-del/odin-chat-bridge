@@ -177,3 +177,12 @@ This file is the single location for ODIN development collaboration logs and han
 - This is targeted rule hardening, not a measured precision/recall result. A labeled evaluation corpus is still needed for quantitative thresholds.
 - Android CI has been triggered by the source/test commits; no successful build is claimed until the workflow finishes.
 - Scope remains unchanged: only content explicitly supplied to ODIN is analyzed; no background reading or automatic external actions.
+
+
+## 2026-12-11 — Keep pinned-topic boosts out of noise
+
+- Found a ranking edge case during review: a pinned keyword could boost an item already classified as obvious UI/boilerplate noise, causing the noise item to rank like a useful signal and receive a misleading pinned-topic explanation.
+- Changed the classifier so pinned-topic relevance applies only to non-noise candidates.
+- Added a regression test proving that “Subscribe now for ODIN updates” remains noise even when ODIN is pinned.
+- Source commit: `c37d26bb76ad8ca0fa984f451d5f96fe3dcb7ad7`; test commit: `b02b35467e84d3027c30f426f2285a5247a8c068`.
+- Android CI has been triggered; validation is pending. No APK readiness or device testing is claimed.
