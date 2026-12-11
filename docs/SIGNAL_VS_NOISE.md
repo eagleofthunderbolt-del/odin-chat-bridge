@@ -121,8 +121,8 @@ The action classifier no longer treats every sentence beginning with â€œpleaseâ€
 
 ## Labeled evaluation baseline (2026-12-11)
 
-A small synthetic, hand-labelled corpus now exercises all eight classifier categories with four examples per category. The JVM test reports an expected-vs-predicted confusion matrix, overall accuracy, and per-category precision, recall, and F1. A 75% accuracy floor acts as a coarse regression guard; it is not a product-quality acceptance threshold.
+A synthetic, hand-labelled corpus now exercises all eight classifier categories with five examples per category (40 examples total). The examples live in `app/src/test/resources/signal-evaluation-corpus.tsv`. The JVM test reports an expected-vs-predicted confusion matrix, overall accuracy, and per-category precision, recall, and F1, plus macro-F1. Initial regression guardrails require at least 0.80 precision and recall for every category and at least 0.80 macro-F1.
 
-Run it with the repository's normal unit-test task. The report is emitted in the test output with rows representing expected labels and columns representing predicted labels.
+Run it with the repository's normal unit-test task. The report is emitted in the test output with rows representing expected labels and columns representing predicted labels. CI also assembles the debug APK after unit tests pass.
 
-Limitations: the corpus is deliberately small, curated, synthetic, and balanced. It is useful for detecting regressions against known examples, not estimating real-world accuracy, calibration, or generalization. Expand it with reviewed, anonymized examples before tuning classifier rules or treating the metrics as representative. No user content is uploaded or collected by this test.
+Limitations: the corpus is deliberately small, curated, synthetic, and balanced. It is useful for detecting regressions against known examples, not estimating real-world accuracy, calibration, or generalization. These guardrails are not product-quality acceptance thresholds. Expand it with reviewed, anonymized examples before tuning classifier rules or treating the metrics as representative. No user content is uploaded or collected by this test.
