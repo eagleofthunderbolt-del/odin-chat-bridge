@@ -126,3 +126,12 @@ This file is the single location for ODIN development collaboration logs and han
 - The immediately preceding documentation/specification run `48819735724` also passed unit tests, APK assembly, and artifact upload.
 - The validated source now includes structured subject-relation-value comparisons for common statement forms, plus regression coverage for low-overlap value changes.
 - Limits remain explicit: deterministic heuristic extraction only; arbitrary paraphrase resolution and proof of mutual exclusivity are not supported. Physical-tablet installation and behavior remain unverified.
+
+
+## 2026-12-11 — Fixed cross-capture provenance identity
+
+- During integration review, found a functional bug: every incoming explicit capture used the literal source ID `explicit_capture`.
+- The change detector intentionally excludes comparisons within the same source ID to avoid comparing separate sentences from one capture. Reusing the literal ID therefore prevented legitimate comparisons across separate user captures.
+- Updated MainActivity to generate a unique UUID-backed source ID for each explicit capture while retaining the capture timestamp and exact evidence offsets.
+- This restores the intended cross-capture comparison path without widening data access: only user-triggered capture/share text is processed.
+- Validation: CI triggered by commit `dc8e6d0b`; awaiting unit tests and APK assembly.
