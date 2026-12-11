@@ -41,6 +41,22 @@ class SignalChangeDetectorTest {
         assertEquals(SignalChangeType.CHANGED, SignalChangeDetector.analyze(listOf(old, new))[new.id]?.type)
     }
 
+    @Test fun relatesFactFramesWhenValuesChangeAndWordOverlapIsLow() {
+        val old = item("The primary database cluster is eu central zone one.", "capture-a", 1)
+        val new = item("The primary database cluster is us eastern region two.", "capture-b", 2)
+        val change = SignalChangeDetector.analyze(listOf(old, new))[new.id]
+        assertEquals(SignalChangeType.CHANGED, change?.type)
+        assertEquals(old.id, change?.relatedCandidateId)
+    }
+
+    @Test fun relatesSubjectPredicateAndValueForTechnologyChanges() {
+        val old = item("The mobile app uses local database storage.", "capture-a", 1)
+        val new = item("The mobile app uses encrypted cloud storage.", "capture-b", 2)
+        val change = SignalChangeDetector.analyze(listOf(old, new))[new.id]
+        assertEquals(SignalChangeType.CHANGED, change?.type)
+        assertEquals(old.id, change?.relatedCandidateId)
+    }
+
     @Test fun doesNotCompareSentencesFromSameCapture() {
         val first = item("Use local storage.", "capture-a", 1)
         val second = item("Use cloud storage.", "capture-a", 1, 50)
