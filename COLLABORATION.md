@@ -207,3 +207,12 @@ This file is the single location for ODIN development collaboration logs and han
 - Source commit: `ab517ee3ea2d67efac315b07ec441dbb06191d18`; test commit: `94a438f78eafeb3ac19f30fb6f925f6244ec5c26`; specification commit: `c4a9b5a7665f4d31f0cd364676842bc2701320cf`.
 - CI is triggered by the source/test changes. Unit tests and APK assembly are pending; no new APK is claimed.
 - The rule is intentionally bounded and deterministic; unlisted request verbs may remain references until supported by regression evidence.
+
+
+## 2026-12-11 — Require date evidence for deadline signals
+
+- Reviewed the classifier after the recent polite-request narrowing and found a remaining false-positive: phrases such as “the deadline is an important project concept” were classified as active deadlines despite containing no due date.
+- Replaced broad deadline phrase matching with a date-evidence check. Recognized forms include due-by/due-on dates, named weekdays, common month/day forms, ISO dates, and “deadline [is] <date>”.
+- Added regression coverage for non-obligation deadline discussion, named weekday deadlines, and colon-style deadline labels while retaining the existing due-tomorrow positive control.
+- Source commits: `8c1b34dd`, `5267b218`; test commits: `aa5b9cde`, `0f318bf`.
+- Android CI has been triggered by the source and test commits; validation is pending. This is rule-based precision work, not a measured precision/recall result.
