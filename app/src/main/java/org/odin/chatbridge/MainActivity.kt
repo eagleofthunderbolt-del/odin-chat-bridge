@@ -20,6 +20,9 @@ import android.widget.TextView
 import android.widget.Toast
 import org.odin.chatbridge.background.BackgroundWorkScheduler
 import org.odin.chatbridge.notifications.BackgroundTaskNotifier
+import org.odin.chatbridge.signal.SignalEngine
+import org.odin.chatbridge.signal.SignalInboxStore
+import org.odin.chatbridge.signal.SignalCandidate
 
 /**
  * User-controlled review and handoff screen.
@@ -271,6 +274,10 @@ class MainActivity : Activity() {
             }
         })
         root.addView(Button(this).apply {
+            text = "Signal inbox"
+            setOnClickListener { showSignalInbox() }
+        })
+        root.addView(Button(this).apply {
             text = "Background task manager"
             setOnClickListener { showBackgroundTaskManager() }
         })
@@ -291,6 +298,37 @@ class MainActivity : Activity() {
         })
         setContentView(root)
         updateStatus()
+    }
+
+
+    private fun showSignalInbox() {
+        val items = SignalInboxStore.recent(this)
+        if (items.isEmpty()) {
+            AlertDialog.Builder(this).setTitle("Signal inbox")
+                .setMessage("No signals yet. Capture or share text into ODIN to analyze it locally.")
+                .setPositiveButton("Close", null).show()
+            return
+        }
+        val labels = items.take(30).map {
+            "${it.category} • ${it.score}/100 • ${it.confidence}% confidence\\n${it.summary}"
+        }.toTypedArray()
+        AlertDialog.Builder(this).setTitle("Signal inbox (${items.size})")
+            .setItems(labels) { _, index ->
+                val item = items[index]
+                AlertDialog.Builder(this)
+                    .setTitle(item.category.name + " • " + item.confidence + "% confidence")
+                    .setMessage(item.reason + "\\n\\nEvidence:\\n" + item.evidence + "\\n\\nSource: " + item.source)
+                    .setNeutralButton(if (item.pinned) "Unpin" else "Pin") { _, _ ->
+                        SignalInboxStore.update(this, item.copy(pinned = !item.pinned))
+                        showSignalInbox()
+                    }
+                    .setNegativeButton("Dismiss as noise") { _, _ ->
+                        SignalInboxStore.update(this, item.copy(dismissed = true))
+                        showSignalInbox()
+                    }
+                    .setPositiveButton("Close", null).show()
+            }
+            .setPositiveButton("Close", null).show()
     }
 
     private fun showBackgroundTaskManager() {
