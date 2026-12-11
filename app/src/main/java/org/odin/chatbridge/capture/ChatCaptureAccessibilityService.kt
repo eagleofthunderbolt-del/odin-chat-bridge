@@ -3,7 +3,6 @@ package org.odin.chatbridge.capture
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.view.accessibility.AccessibilityNodeInfo
-import android.view.accessibility.AccessibilityWindowInfo
 import org.odin.chatbridge.MainActivity
 
 /**
@@ -35,13 +34,8 @@ class ChatCaptureAccessibilityService : AccessibilityService() {
 
     private fun captureVisibleText(): String {
         val parts = LinkedHashSet<String>()
-        val windows = windows ?: listOfNotNull(rootInActiveWindow?.let {
-            AccessibilityWindowInfo.obtain().apply { /* fallback handled below */ }
-        })
-        windows.forEach { window ->
-            val root = window.root ?: return@forEach
-            collectText(root, parts)
-        }
+        val root = rootInActiveWindow ?: return ""
+        collectText(root, parts)
         return parts.joinToString("\n").take(MAX_CAPTURE_CHARS).trim()
     }
 
