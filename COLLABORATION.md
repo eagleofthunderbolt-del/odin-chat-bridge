@@ -100,3 +100,10 @@ This file is the single location for ODIN development collaboration logs and han
 - GitHub Actions run `48819133511` for commit `0630191aa26b29605bb5da577ff2b49a09463224`: unit tests passed, debug APK assembly passed, and artifact upload passed.
 - Retrieved and inspected the APK artifact. It contains `app-debug.apk` (2,867,787 bytes), SHA-256 `0cecf5c80b809bf16a21849c2d7efd09775926b5372896c8516c089e57dc2143`.
 - This validates the detector changes on that commit. The APK remains a debug build and has not been installed or tested on a physical tablet.
+
+
+## 2026-12-11 — Signal specification status sync
+
+- Updated the signal/noise specification status to reflect the implemented local classifier, inbox, cross-capture comparison, contradiction review hints, and reversible dismissal archive.
+- CI validation passed for the implementation commit in run `48819167768` (unit tests, debug APK assembly, and artifact upload). The newest run `48819366127` is a documentation-only follow-up and remains in progress.
+- Physical-device behavior remains unverified; no claim of tablet installation or live-device testing is made.
