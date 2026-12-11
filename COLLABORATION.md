@@ -152,3 +152,14 @@ This file is the single location for ODIN development collaboration logs and han
 - The detail now displays the related original text, source ID, and capture time when a related candidate exists. This makes heuristic labels auditable instead of asking the user to trust a badge.
 - The comparison remains informational only; it does not merge evidence or trigger actions.
 - Validation: Android CI triggered by UI commit `878e1cda9edeebd0e3815987682d2e3986fab616`; awaiting unit tests and APK assembly.
+
+
+## 2026-12-11 — Signal comparison evidence UI validated
+
+- Reviewed the signal comparison flow and confirmed that every explicit capture receives a unique provenance ID, allowing cross-capture comparisons while excluding statements from the same capture.
+- Signal details now show the related earlier evidence, comparison label, source ID, and capture timestamp so heuristic changes/conflicts can be audited against their source.
+- Corrected evidence rendering so original line breaks remain readable in the detail view.
+- GitHub Actions run `48820984844` for UI commit `723564784f34309e2bcfd5f64720e950c4dd4a0d` completed successfully: unit tests, debug APK assembly, and artifact upload passed.
+- GitHub Actions run `48821018079` for evidence-formatting commit `878e1cda9edeebd0e3815987682d2e3986fab616` completed successfully: unit tests, debug APK assembly, and artifact upload passed.
+- GitHub Actions run `48821051254` for the preceding collaboration-log update completed successfully.
+- Physical tablet installation and runtime behavior remain unverified. Comparison labels remain conservative text heuristics, not semantic proof.
