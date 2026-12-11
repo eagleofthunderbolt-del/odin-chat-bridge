@@ -72,3 +72,28 @@ Audit and complete the existing Chat Bridge MVP, resolve CI-proven blockers, str
 - ChatGPT composer manipulation and delivery verification are not implemented.
 - Physical-device compatibility on Galaxy S20 and Galaxy Tab A7 is unverified.
 - The app is not an autonomous background ChatGPT monitor.
+
+
+## Work session: 2026-12-11 (guarded composer handoff)
+
+### Intent
+Implement the previously outstanding composer handoff and delivery-verification workflow without automating message submission or pretending the app can identify a ChatGPT conversation when the accessibility UI does not expose a stable identity.
+
+### Changes made
+- Added a 10-minute, app-private pending-draft handoff from Odin to the official ChatGPT app.
+- Added an explicit Accessibility-button action that attempts insertion only when the active package is ChatGPT and the focused node is visible, enabled, editable, and empty.
+- Existing composer content is never overwritten. A missing/unsafe target fails closed and leaves the draft pending until retry or expiry.
+- Added cancellation and expiry handling for pending drafts.
+- Added a user-attested delivery confirmation step. It is enabled only after insertion and requires the user to confirm they personally saw the sent message in the intended conversation.
+- Expanded unit tests for the pure target-eligibility policy, including wrong app, unfocused/non-editable targets, non-empty drafts, disabled and invisible nodes.
+- Updated README and physical-device test plan.
+
+### Safety boundary and unresolved capability
+- Odin does not press Send, submit the message, or automate chat selection.
+- The user must visually choose and verify the destination conversation. Programmatic stable conversation identity is not established by the current ChatGPT accessibility tree; the app must not claim otherwise.
+- Delivery verification is explicitly a user attestation, not an automated observation of a server receipt.
+- This feature depends on ChatGPT exposing its composer as one focused editable accessibility node. It may fail closed on app versions or UI states that expose a different tree.
+
+### Verification
+- Source changes committed; CI for the latest commits must complete before build/test success is claimed.
+- No physical-device tests have been performed in this session.
