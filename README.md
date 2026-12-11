@@ -46,6 +46,10 @@ The same workflow works in the reverse direction between phone and tablet. For c
 - The app does not monitor ChatGPT in the background, read hidden account data, or automate sending.
 - Physical compatibility on the Galaxy S20 (SM-G986B) and Galaxy Tab A7 (SM-T505N) remains to be tested.
 
+## Background work
+
+ODIN uses Android WorkManager for durable, OS-managed background scheduling. The first background task is draft-expiry cleanup: when a draft is prepared, ODIN schedules a unique delayed job for its 10-minute lifetime. The job rechecks the stored expiry timestamp before clearing anything, so replacing or cancelling a draft is safe. WorkManager persists scheduled work across app process death and device restarts; Android still controls execution timing and may defer work under battery or system restrictions. This does not monitor ChatGPT, read its screen in the background, or send messages. Those actions remain explicitly user-triggered.
+
 ## Architecture
 
 - **MainActivity:** review/edit, prepare-draft handoff, copy/share, cancel, and user-attested delivery confirmation.
