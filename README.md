@@ -18,6 +18,15 @@ Help a user move selected messages between two ChatGPT conversations, in either 
 - No root, unrestricted shell, Shizuku, credential extraction, private API reverse engineering, or hidden account access.
 - No background heartbeat or continuous monitoring unless the user explicitly enables a narrowly scoped feature.
 
+## Target devices
+
+The initial compatibility targets are:
+
+- **Primary phone:** Samsung Galaxy S20, model SM-G986B, Android 13.
+- **Secondary tablet:** Samsung Galaxy Tab A7, model SM-T505N. Hermes Bridge was built for this tablet; Odin Chat Bridge remains a separate app and repository.
+- Keep the core transfer coordinator and safety logic device-independent. Validate Accessibility Service behavior, screen dimensions, Android version, and ChatGPT app UI separately on both devices.
+- Do not assume the tablet's current Android or ChatGPT app version; record these during device testing.
+
 ## Important platform constraint
 
 Android Accessibility Services can inspect UI content exposed by the ChatGPT app and can interact with visible controls when permitted. They cannot guarantee access to the complete conversation history, stable message identifiers, or a permanent UI structure. ChatGPT UI changes may break selectors. Odin must fail closed when it cannot confidently identify the active conversation or composer.
