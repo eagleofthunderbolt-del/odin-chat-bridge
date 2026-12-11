@@ -39,3 +39,12 @@ This file is the single location for ODIN development collaboration logs and han
 - Commits: `430014492810a949a65cc93edcdbb1e38ec2b112` (engine), `de5d46513ff26f1dcaa1eb561d0b333b6974deb3` (tests), `e202c00a3d030463284360083bacb53d8d050f9d` (newline test correction).
 - Verification status: source and tests committed; CI has been triggered by the pushes but no successful run has yet been confirmed. No APK or device behavior is claimed.
 - Limitations: this is a deterministic MVP, not semantic AI; conflict detection, persistent Signal Inbox UI, user dismiss/pin/correct controls, and integration into the capture/review flow remain outstanding. It does not read ChatGPT in the background or perform external actions.
+
+## 2026-12-11 — Signal engine consolidation
+
+- Consolidated the first-pass classifier around `SignalNoiseEngine`, which retains source IDs, capture timestamps, exact source offsets, original evidence, duplicate counts, explainable relevance/novelty/urgency/freshness scoring, and separate confidence.
+- Integrated the richer engine with the local Signal Inbox and persisted pin/dismiss review state.
+- Removed the duplicate simpler classifier and its overlapping tests to avoid conflicting model definitions.
+- Corrected the ranking test to avoid assuming a fixed order when two urgent categories tie.
+- Formatted evidence details for readable inspection.
+- Validation: latest Android CI run is pending; do not treat the APK as ready until tests and assembly succeed.
