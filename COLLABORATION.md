@@ -284,3 +284,13 @@ This file is the single location for ODIN development collaboration logs and han
 - The 40-example, eight-category synthetic evaluation corpus and its 0.80 per-category precision/recall and macro-F1 guardrails are documented. Passing these checks is evidence only for this curated regression corpus, not real-world classifier accuracy.
 - At the time of this log update, follow-up documentation/log/guardrail workflow runs `48823806016`, `48823851529`, `48823874610`, and `48823899240` were still in progress; the earlier source validation run remains successful.
 - External-memory record updated in this file, which remains ODIN's shared development log and handoff record.
+
+
+## 2026-12-11 — Cross-capture negation precision
+
+- Rechecked the cross-capture detector and its regression tests.
+- Found a narrow false-conflict case: a leading conversational reply marker such as `No, the tablet can connect` was interpreted as proposition negation because the detector treated every `no` token as a negative polarity marker.
+- The signature builder now strips only a leading `No,`, `No;`, or `No:` discourse marker before evaluating proposition polarity. Other internal uses of `no` remain eligible negation evidence.
+- Added a regression test confirming that this reply-marker form is not labelled a direct contradiction.
+- Source commit: `bdde9541a0ecc1ab72300ad8c16d55d0721bd3b4`; test commit: `88a709efcec8ab22e5f82502305ffa3b2f2688bd`.
+- Android CI validation is pending. Conflict labels remain review hints, not logical proof.
