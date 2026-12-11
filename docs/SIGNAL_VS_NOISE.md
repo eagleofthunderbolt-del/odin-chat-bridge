@@ -117,3 +117,12 @@ The first-pass classifier now avoids treating generic discussion of deadlines, h
 ### Polite-request precision refinement (2026-12-11)
 
 The action classifier no longer treats every sentence beginning with “please” as an action. It recognizes a bounded set of explicit request verbs (for example, update, review, send, check, fix, and verify), while polite explanatory phrasing such as “Please note that…” remains reference information. Positive and negative regression tests cover both cases. This remains a deterministic phrase rule and may classify unlisted request verbs as references.
+
+
+## Labeled evaluation baseline (2026-12-11)
+
+A small synthetic, hand-labelled corpus now exercises all eight classifier categories with four examples per category. The JVM test reports an expected-vs-predicted confusion matrix, overall accuracy, and per-category precision, recall, and F1. A 75% accuracy floor acts as a coarse regression guard; it is not a product-quality acceptance threshold.
+
+Run it with the repository's normal unit-test task. The report is emitted in the test output with rows representing expected labels and columns representing predicted labels.
+
+Limitations: the corpus is deliberately small, curated, synthetic, and balanced. It is useful for detecting regressions against known examples, not estimating real-world accuracy, calibration, or generalization. Expand it with reviewed, anonymized examples before tuning classifier rules or treating the metrics as representative. No user content is uploaded or collected by this test.
