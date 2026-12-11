@@ -135,3 +135,12 @@ This file is the single location for ODIN development collaboration logs and han
 - Updated MainActivity to generate a unique UUID-backed source ID for each explicit capture while retaining the capture timestamp and exact evidence offsets.
 - This restores the intended cross-capture comparison path without widening data access: only user-triggered capture/share text is processed.
 - Validation: CI triggered by commit `dc8e6d0b`; awaiting unit tests and APK assembly.
+
+
+## 2026-12-11 — Cross-capture provenance validation
+
+- GitHub Actions run `48820091526` for source commit `dc8e6d0b92a31b0aaa45d9baaa4511f30beceb85` completed successfully.
+- Confirmed `Run unit tests`, `Assemble debug APK`, and `Upload debug APK` all passed.
+- GitHub artifact `odin-chat-bridge-debug` was produced (2,806,150 bytes; archive SHA-256 `5cca334cf60bb187d5a5bcef0e4f96b44bc15dfa54cc88bd15a92717bf8dd2a3`).
+- The unique capture ID fix is CI-validated. The artifact is a debug build; no physical tablet installation or runtime test is claimed.
+- Follow-up review confirms the app computes change labels from the stored active and dismissed capture history, preserving cross-capture provenance for comparison.
