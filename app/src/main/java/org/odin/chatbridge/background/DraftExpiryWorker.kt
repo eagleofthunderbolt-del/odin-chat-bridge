@@ -28,14 +28,21 @@ class BackgroundTaskWorker(context: Context, params: WorkerParameters) :
         BackgroundTaskStore.update(applicationContext, running)
         return try {
             when (task.type) {
-                TASK_DRAFT_EXPIRY -> expireDraftIfDue()
+                TASK_DRAFT_EXPIRY -> {
+                    val expired = expireDraftIfDue()
+                    if (!expired) {
+                        BackgroundTaskStore.update(applicationContext,
+                            running.copy(status = "RETRYING", detail = "Expiry time has not arrived; waiting"))
+                        return Result.retry()
+                    }
+                }
                 else -> {
                     BackgroundTaskStore.update(applicationContext,
                         running.copy(status = "FAILED", detail = "Unsupported task type"))
                     return Result.failure()
                 }
             }
-            BackgroundTaskStore.update(applicationContext, running.copy(status = "COMPLETED"))
+            BackgroundTaskStore.update(applicationContext, running.copy(status = "COMPLETED", detail = "Task completed"))
             Result.success()
         } catch (e: Exception) {
             BackgroundTaskStore.update(applicationContext,
@@ -44,19 +51,20 @@ class BackgroundTaskWorker(context: Context, params: WorkerParameters) :
         }
     }
 
-    private fun expireDraftIfDue() {
+    /**
+     * Returns false only when WorkManager started the job before its deadline.
+     * Retry this request instead of replacing the worker's own unique work.
+     */
+    private fun expireDraftIfDue(): Boolean {
         val prefs = applicationContext.getSharedPreferences(MainActivity.PREFS_NAME, Context.MODE_PRIVATE)
         val draft = prefs.getString(MainActivity.KEY_PENDING_DRAFT, null)
         val expiresAt = prefs.getLong(MainActivity.KEY_DRAFT_EXPIRES, 0L)
-        if (draft.isNullOrBlank() || expiresAt <= 0L) return
-        val remaining = expiresAt - System.currentTimeMillis()
-        if (remaining > 0L) {
-            BackgroundWorkScheduler.scheduleDraftExpiry(applicationContext, remaining)
-            return
-        }
+        if (draft.isNullOrBlank() || expiresAt <= 0L) return true
+        if (System.currentTimeMillis() < expiresAt) return false
         prefs.edit().remove(MainActivity.KEY_PENDING_DRAFT)
             .remove(MainActivity.KEY_DRAFT_EXPIRES)
             .putString(MainActivity.KEY_LAST_RESULT, MainActivity.RESULT_EXPIRED).apply()
+        return true
     }
 
     companion object {
