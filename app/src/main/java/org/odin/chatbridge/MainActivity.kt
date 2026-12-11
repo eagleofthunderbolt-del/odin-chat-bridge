@@ -17,11 +17,14 @@ import android.widget.Toast
 
 /**
  * User-controlled review and handoff screen.
- * Cross-device handoff uses Android's system share sheet (for example Quick Share).
+ * Preparing a ChatGPT draft never sends it. The user chooses the destination chat,
+ * focuses its empty composer, and explicitly triggers insertion with Android's
+ * Accessibility button.
  */
 class MainActivity : Activity() {
     private var transferText: String = ""
     private lateinit var editor: EditText
+    private lateinit var statusView: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,6 +39,11 @@ class MainActivity : Activity() {
         render()
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (::statusView.isInitialized) updateStatus()
+    }
+
     private fun handleIncomingIntent(intent: Intent?) {
         if (intent == null) return
         val incoming = when {
@@ -46,13 +54,28 @@ class MainActivity : Activity() {
             else -> null
         } ?: return
 
-        transferText = incoming
-            .replace("\u0000", "")
-            .take(MAX_TEXT_CHARS)
-            .trim()
+        transferText = incoming.replace("\u0000", "").take(MAX_TEXT_CHARS).trim()
     }
 
     private fun reviewedText(): String = editor.text.toString().take(MAX_TEXT_CHARS).trim()
+
+    private fun updateStatus() {
+        val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+        val pending = prefs.getString(KEY_PENDING_DRAFT, null)
+        val expiresAt = prefs.getLong(KEY_DRAFT_EXPIRES, 0L)
+        val result = prefs.getString(KEY_LAST_RESULT, null)
+        statusView.text = when {
+            !pending.isNullOrBlank() && expiresAt > System.currentTimeMillis() ->
+                "Draft waiting. In ChatGPT, choose the destination conversation, focus its empty message box, then press Android's Accessibility button. Odin will only insert text, never send."
+            result == RESULT_INSERTED ->
+                "Draft inserted into the focused empty composer. Check the conversation and message, then press Send yourself."
+            result == RESULT_UNSAFE_TARGET ->
+                "Draft not inserted: Odin could not confirm one focused, empty message field. Nothing was changed."
+            result == RESULT_EXPIRED ->
+                "The prepared draft expired. Prepare it again if needed."
+            else -> "No draft is waiting."
+        }
+    }
 
     private fun render() {
         val root = LinearLayout(this).apply {
@@ -65,12 +88,12 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         })
         root.addView(TextView(this).apply {
-            text = "Review and edit the captured text. Odin never presses Send."
+            text = "Review and edit captured text. Odin never presses Send."
             textSize = 15f
             setPadding(0, 12, 0, 12)
         })
         root.addView(TextView(this).apply {
-            text = "Capture: enable Odin in Android Accessibility settings, open ChatGPT, then press the system Accessibility button while ChatGPT is the active app."
+            text = "Capture: enable Odin in Android Accessibility settings, open ChatGPT, then press the system Accessibility button."
             textSize = 14f
             setPadding(0, 0, 0, 12)
         })
@@ -98,6 +121,42 @@ class MainActivity : Activity() {
             )
         })
 
+        statusView = TextView(this).apply {
+            textSize = 14f
+            setPadding(0, 12, 0, 12)
+        }
+        root.addView(statusView)
+
+        root.addView(Button(this).apply {
+            text = "Prepare draft in ChatGPT"
+            isEnabled = transferText.isNotBlank()
+            setOnClickListener {
+                val text = reviewedText()
+                if (text.isEmpty()) {
+                    Toast.makeText(this@MainActivity, "Nothing to prepare.", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                val launch = packageManager.getLaunchIntentForPackage(CHATGPT_PACKAGE)
+                if (launch == null) {
+                    Toast.makeText(this@MainActivity, "ChatGPT is not installed.", Toast.LENGTH_LONG).show()
+                    return@setOnClickListener
+                }
+                getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
+                    .putString(KEY_PENDING_DRAFT, text)
+                    .putLong(KEY_DRAFT_EXPIRES, System.currentTimeMillis() + DRAFT_TTL_MS)
+                    .putString(KEY_LAST_RESULT, null)
+                    .apply()
+                transferText = text
+                updateStatus()
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(launch)
+                Toast.makeText(
+                    this@MainActivity,
+                    "Choose the destination chat, focus its empty message box, then press the Accessibility button.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        })
         root.addView(Button(this).apply {
             text = "Copy reviewed text"
             isEnabled = transferText.isNotBlank()
@@ -110,7 +169,7 @@ class MainActivity : Activity() {
                 transferText = text
                 val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
                 clipboard.setPrimaryClip(ClipData.newPlainText("Odin transfer", text))
-                Toast.makeText(this@MainActivity, "Copied. Open the destination ChatGPT chat and paste manually.", Toast.LENGTH_LONG).show()
+                Toast.makeText(this@MainActivity, "Copied. Paste manually into the destination chat.", Toast.LENGTH_LONG).show()
             }
         })
         root.addView(Button(this).apply {
@@ -131,17 +190,43 @@ class MainActivity : Activity() {
             }
         })
         root.addView(Button(this).apply {
+            text = "Cancel prepared draft"
+            setOnClickListener {
+                clearPendingDraft()
+                updateStatus()
+            }
+        })
+        root.addView(Button(this).apply {
             text = "Clear preview"
             setOnClickListener {
                 transferText = ""
+                clearPendingDraft()
                 render()
             }
         })
         setContentView(root)
+        updateStatus()
+    }
+
+    private fun clearPendingDraft() {
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
+            .remove(KEY_PENDING_DRAFT)
+            .remove(KEY_DRAFT_EXPIRES)
+            .putString(KEY_LAST_RESULT, null)
+            .apply()
     }
 
     companion object {
         const val EXTRA_CAPTURED_TEXT = "org.odin.chatbridge.CAPTURED_TEXT"
+        const val PREFS_NAME = "odin_transfer"
+        const val KEY_PENDING_DRAFT = "pending_draft"
+        const val KEY_DRAFT_EXPIRES = "draft_expires_at"
+        const val KEY_LAST_RESULT = "last_result"
+        const val RESULT_INSERTED = "inserted"
+        const val RESULT_UNSAFE_TARGET = "unsafe_target"
+        const val RESULT_EXPIRED = "expired"
+        private const val CHATGPT_PACKAGE = "com.openai.chatgpt"
+        private const val DRAFT_TTL_MS = 10 * 60 * 1000L
         private const val MAX_TEXT_CHARS = 20_000
     }
 }
