@@ -19,7 +19,7 @@
 - Starting commit: `666587b784015bea9263f6c2c0786ced41917f0b`.
 - Kotlin Android project scaffold exists, with a manual Accessibility-button capture path, review screen, Android share receiver, transfer state machine, JVM unit tests, and GitHub Actions workflow.
 - Current app flow is a manual share/copy/paste handoff. It does not identify destination chats, automate the ChatGPT composer, or verify delivery.
-- No `odin.md` existed in the repository at the start of this session; this file is being established as the project log.
+- No `odin.md` existed in the repository at the start of this session; this file was added as the project log in commit `e01dcf55d5a2ee53039fcc2477383ad8e2b01094`.
 
 ## Work session: 2026-12-11
 ### Intent
@@ -28,16 +28,22 @@ Complete the existing repository by auditing its implementation and CI evidence,
 ### Inspection and evidence
 - Read `README.md`, `DEVICE_TESTING.md`, Gradle configuration, manifest, main activity, accessibility service/configuration, transfer coordinator/state, tests, and CI workflow.
 - Inspected GitHub Actions run `48780078969` at commit `666587b784015bea9263f6c2c0786ced41917f0b`.
-- CI failed during `:app:mergeDebugResources`; AAPT reported an invalid unicode escape while flattening `accessibility_service_description` from `app/src/main/res/values/strings.xml`. Unit tests and APK assembly did not run because resource merging failed.
-- This is a reproducible, source-local build blocker. Fix the Android string quoting, then rerun CI.
+- The job log proves CI failed during `:app:mergeDebugResources`: AAPT reported an invalid unicode escape while flattening `accessibility_service_description` from `app/src/main/res/values/strings.xml`. Unit tests and APK assembly did not run because resource merging failed.
+- The offending resource contained an apostrophe in an unquoted Android string. It is now enclosed in double quotes so the apostrophe is parsed as literal text.
+- The follow-up CI run `48794000115` was created for commit `81ce666a92f308f58d3f87953764d2331212e7ac`. Its status was still `queued` at the time of this log update; no successful build or tests are claimed.
 
 ### Changes made
-- Pending.
+- Added this `odin.md` project log and working rules (commit `e01dcf55d5a2ee53039fcc2477383ad8e2b01094`).
+- Fixed Android string quoting in `app/src/main/res/values/strings.xml` (commit `81ce666a92f308f58d3f87953764d2331212e7ac`).
+- No application behavior or transfer automation was changed in this pass.
 
 ### Verification
-- Pending CI rerun.
+- Evidence-backed diagnosis: CI run `48780078969` job `149965907430`; the exact failing task and resource are in its downloaded job log.
+- Follow-up CI run `48794000115` was queued, not yet verified complete.
+- No physical-device test was run by this session.
 
 ### Remaining known limitations
 - Real-device tests on the Galaxy S20 and Galaxy Tab A7 have not been evidenced in this repository.
 - Destination chat recognition, composer manipulation, and delivery verification are not implemented in the Android UI.
 - The transfer coordinator models future states, but the current UI does not yet drive the full state machine.
+- The MVP remains manual copy/share/paste; do not describe it as an autonomous or background ChatGPT monitor.
