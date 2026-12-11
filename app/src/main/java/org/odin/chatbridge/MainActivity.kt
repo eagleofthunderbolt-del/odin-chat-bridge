@@ -15,6 +15,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import org.odin.chatbridge.background.BackgroundWorkScheduler
 
 /**
  * User-controlled review and handoff screen.
@@ -170,6 +171,7 @@ class MainActivity : Activity() {
                     .putLong(KEY_DRAFT_EXPIRES, System.currentTimeMillis() + DRAFT_TTL_MS)
                     .putString(KEY_LAST_RESULT, null)
                     .apply()
+                BackgroundWorkScheduler.scheduleDraftExpiry(this@MainActivity, DRAFT_TTL_MS)
                 transferText = text
                 updateStatus()
                 launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -233,6 +235,7 @@ class MainActivity : Activity() {
     }
 
     private fun clearPendingDraft() {
+        BackgroundWorkScheduler.cancelDraftExpiry(this)
         getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
             .remove(KEY_PENDING_DRAFT)
             .remove(KEY_DRAFT_EXPIRES)
