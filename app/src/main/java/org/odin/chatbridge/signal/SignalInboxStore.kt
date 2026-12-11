@@ -15,6 +15,8 @@ object SignalInboxStore {
         write(context, merged)
     }
 
+    @Synchronized fun all(context: Context): List<SignalCandidate> = read(context)
+
     @Synchronized fun allDismissed(context: Context): List<SignalCandidate> =
         read(context).filter { it.dismissed }
             .sortedByDescending { it.evidence.capturedAtEpochMs }
