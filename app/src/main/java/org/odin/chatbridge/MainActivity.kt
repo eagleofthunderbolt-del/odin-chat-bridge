@@ -225,6 +225,10 @@ class MainActivity : Activity() {
             }
         })
         root.addView(Button(this).apply {
+            text = "Background task manager"
+            setOnClickListener { showBackgroundTaskManager() }
+        })
+        root.addView(Button(this).apply {
             text = "Cancel prepared draft"
             setOnClickListener {
                 clearPendingDraft()
@@ -241,6 +245,47 @@ class MainActivity : Activity() {
         })
         setContentView(root)
         updateStatus()
+    }
+
+    private fun showBackgroundTaskManager() {
+        val tasks = BackgroundWorkScheduler.getRecentTasks(this)
+        if (tasks.isEmpty()) {
+            AlertDialog.Builder(this)
+                .setTitle("Background tasks")
+                .setMessage("The queue is empty. Scheduled work will appear here.")
+                .setPositiveButton("Close", null)
+                .show()
+            return
+        }
+        val labels = tasks.map { task ->
+            val time = java.text.DateFormat.getDateTimeInstance().format(java.util.Date(task.runAt))
+            "${task.type}  •  ${task.status}  •  attempts ${task.attempts}\\n$time\\n${task.detail}"
+        }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("Background tasks (${tasks.size})")
+            .setItems(labels) { _, which ->
+                val selected = tasks[which]
+                if (selected.status in setOf("QUEUED", "RUNNING", "RETRYING")) {
+                    AlertDialog.Builder(this)
+                        .setTitle("Cancel task?")
+                        .setMessage("Cancel ${selected.type}? This stops its scheduled work.")
+                        .setNegativeButton("Keep", null)
+                        .setPositiveButton("Cancel task") { _, _ ->
+                            BackgroundWorkScheduler.cancelTask(this, selected.id)
+                            updateStatus()
+                            Toast.makeText(this, "Task cancelled.", Toast.LENGTH_SHORT).show()
+                        }
+                        .show()
+                } else {
+                    AlertDialog.Builder(this)
+                        .setTitle(selected.type + " • " + selected.status)
+                        .setMessage(selected.detail.ifBlank { "No additional details." })
+                        .setPositiveButton("Close", null)
+                        .show()
+                }
+            }
+            .setPositiveButton("Close", null)
+            .show()
     }
 
     private fun clearPendingDraft() {
