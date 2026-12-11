@@ -310,14 +310,14 @@ class MainActivity : Activity() {
             return
         }
         val labels = items.take(30).map {
-            "${it.category} • ${it.score}/20 • ${(it.confidence * 100).toInt()}% confidence\\n${it.summary}"
+            "${it.category} • ${it.score}/20 • ${(it.confidence * 100).toInt()}% confidence\n${it.summary}"
         }.toTypedArray()
         AlertDialog.Builder(this).setTitle("Signal inbox (${items.size})")
             .setItems(labels) { _, index ->
                 val item = items[index]
                 AlertDialog.Builder(this)
                     .setTitle(item.category.name + " • " + (item.confidence * 100).toInt() + "% confidence")
-                    .setMessage(item.explanation + "\\n\\nEvidence:\\n" + item.evidence.originalText + "\\n\\nSource: " + item.evidence.sourceId)
+                    .setMessage(item.explanation + "\n\nEvidence:\n" + item.evidence.originalText + "\n\nSource: " + item.evidence.sourceId)
                     .setNeutralButton(if (item.pinned) "Unpin" else "Pin") { _, _ ->
                         SignalInboxStore.update(this, item.copy(pinned = !item.pinned))
                         showSignalInbox()
