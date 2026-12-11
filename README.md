@@ -86,4 +86,12 @@ The same flow works in the opposite direction.
 
 ## Status
 
-Planning baseline only. No APK is built or tested yet. Compatibility must be validated on the user's actual Android device and current ChatGPT app version before promising reliable UI automation.
+**Foundation scaffold committed.** The repository now contains a minimal Kotlin Android application shell, a pure Kotlin transfer state machine, and unit tests covering the core safety transitions.
+
+Not yet implemented:
+- ChatGPT Accessibility Service or UI selectors.
+- Actual message capture, clipboard/paste workflow, or send verification.
+- Device-specific validation on the Galaxy S20 and Galaxy Tab A7.
+- A successful Gradle build, test run, or APK.
+
+Compatibility must be validated on both devices and the installed ChatGPT app version before promising reliable UI automation.
