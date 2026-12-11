@@ -9,6 +9,7 @@ import androidx.work.WorkerParameters
 import androidx.work.BackoffPolicy
 import androidx.work.workDataOf
 import org.odin.chatbridge.MainActivity
+import org.odin.chatbridge.notifications.BackgroundTaskNotifier
 import java.util.concurrent.TimeUnit
 
 /**
@@ -39,14 +40,17 @@ class BackgroundTaskWorker(context: Context, params: WorkerParameters) :
                 else -> {
                     BackgroundTaskStore.update(applicationContext,
                         running.copy(status = "FAILED", detail = "Unsupported task type"))
+                    BackgroundTaskNotifier.notify(applicationContext, task.type, "Failed", "Unsupported task type")
                     return Result.failure()
                 }
             }
             BackgroundTaskStore.update(applicationContext, running.copy(status = "COMPLETED", detail = "Task completed"))
+            BackgroundTaskNotifier.notify(applicationContext, task.type, "Completed", "Background task completed")
             Result.success()
         } catch (e: Exception) {
             BackgroundTaskStore.update(applicationContext,
                 running.copy(status = "RETRYING", detail = e.message ?: "Temporary execution error"))
+            BackgroundTaskNotifier.notify(applicationContext, task.type, "Needs attention", e.message ?: "Task will retry")
             Result.retry()
         }
     }
