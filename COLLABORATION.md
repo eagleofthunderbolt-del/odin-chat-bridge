@@ -81,3 +81,13 @@ This file is the single location for ODIN development collaboration logs and han
 
 
 - Follow-up review: comparison now includes retained dismissed history, and the dismissed archive remains reachable even when every active signal has been dismissed.
+
+
+## 2026-12-11 — Contradiction detector hardening
+
+- Reviewed the existing `SignalChangeDetector` rather than creating a parallel detector.
+- Found a concrete defect: its direct-negation comparison removed `not` but left auxiliary verbs such as `do`, so the existing “Use cloud storage” versus “Do not use cloud storage” test could not match.
+- Reworked contradiction signatures to normalize positive and negative forms, remove recognized auxiliary verbs, and expand common negative contractions (including don't, isn't, won't, can't, and cannot).
+- Added regression coverage for direct negation, contractions, cannot, ordinary changed statements, same-capture isolation, and non-conflict replacements.
+- Detection remains deliberately conservative and text-based; it flags candidate contradictions for review, not verified logical contradictions. It does not silently merge or overwrite evidence.
+- Validation: Android CI triggered by commit `0630191aa26b29605bb5da577ff2b49a09463224`; awaiting unit-test and APK assembly results.
