@@ -84,9 +84,11 @@ class MainActivity : Activity() {
         val latestTask = tasks.firstOrNull()
         val activeCount = tasks.count { it.status in setOf("QUEUED", "RUNNING", "RETRYING") }
         val taskStatus = latestTask?.let {
-            "\nBackground queue: ${activeCount} active"
-                + "\nLatest: ${it.type} | ${it.status} | attempts: ${it.attempts}"
-                + if (it.detail.isNotBlank()) "\n${it.detail}" else ""
+            listOf(
+                "Background queue: ${activeCount} active",
+                "Latest: ${it.type} | ${it.status} | attempts: ${it.attempts}",
+                it.detail.takeIf { detail -> detail.isNotBlank() }
+            ).filterNotNull().joinToString("\n", prefix = "\n")
         } ?: "\nBackground queue: idle"
         statusView.text = draftStatus + taskStatus
         if (::verifyButton.isInitialized) verifyButton.isEnabled = result == RESULT_INSERTED
