@@ -163,3 +163,17 @@ This file is the single location for ODIN development collaboration logs and han
 - GitHub Actions run `48821018079` for evidence-formatting commit `878e1cda9edeebd0e3815987682d2e3986fab616` completed successfully: unit tests, debug APK assembly, and artifact upload passed.
 - GitHub Actions run `48821051254` for the preceding collaboration-log update completed successfully.
 - Physical tablet installation and runtime behavior remain unverified. Comparison labels remain conservative text heuristics, not semantic proof.
+
+
+## 2026-12-11 — Signal false-positive reduction
+
+- Reviewed the repository collaboration log and signal specification before changing the classifier.
+- Tightened deadline detection so generic discussion of “deadlines” is not automatically treated as an active obligation; explicit due-date and deadline constructions remain recognized.
+- Tightened risk detection to avoid promoting generic historical mentions of failure; explicit blocker, build/test/deployment/request failure, and cannot-proceed cues remain recognized.
+- Tightened action detection so a general explanatory sentence containing “must” is not automatically an action.
+- Removed urgency boosts from unrelated references that merely mention “today” or “tomorrow”; urgency now depends on an identified deadline/risk category.
+- Added six regression tests: four false-positive cases and two positive controls for explicit due dates and build failures.
+- Source commit: `3e5bbe80d5fc744669151f87ffdfb4b25ce460c1`; test commit: `98bd3d15aa28ea1cd98512b5ed5e94b3626cc332`.
+- This is targeted rule hardening, not a measured precision/recall result. A labeled evaluation corpus is still needed for quantitative thresholds.
+- Android CI has been triggered by the source/test commits; no successful build is claimed until the workflow finishes.
+- Scope remains unchanged: only content explicitly supplied to ODIN is analyzed; no background reading or automatic external actions.
