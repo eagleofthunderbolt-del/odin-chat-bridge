@@ -1,5 +1,6 @@
 package org.odin.chatbridge.capture
 
+import android.accessibilityservice.AccessibilityButtonController
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.view.accessibility.AccessibilityNodeInfo
@@ -10,6 +11,8 @@ import org.odin.chatbridge.MainActivity
  * Capture is rejected unless ChatGPT is the active window.
  */
 class ChatCaptureAccessibilityService : AccessibilityService() {
+    private var buttonController: AccessibilityButtonController? = null
+    private var buttonCallback: AccessibilityButtonController.AccessibilityButtonCallback? = null
 
     override fun onAccessibilityEvent(event: android.view.accessibility.AccessibilityEvent?) {
         // Intentionally do not inspect or persist event content.
@@ -17,7 +20,29 @@ class ChatCaptureAccessibilityService : AccessibilityService() {
 
     override fun onInterrupt() = Unit
 
-    override fun onAccessibilityButtonClicked(displayId: Int) {
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        val controller = accessibilityButtonController
+        buttonController = controller
+        val callback = object : AccessibilityButtonController.AccessibilityButtonCallback() {
+            override fun onClicked(controller: AccessibilityButtonController) {
+                captureAndOpenReview()
+            }
+        }
+        buttonCallback = callback
+        controller.registerAccessibilityButtonCallback(callback)
+    }
+
+    override fun onDestroy() {
+        buttonCallback?.let { callback ->
+            buttonController?.unregisterAccessibilityButtonCallback(callback)
+        }
+        buttonCallback = null
+        buttonController = null
+        super.onDestroy()
+    }
+
+    private fun captureAndOpenReview() {
         val captured = captureVisibleText()
         if (captured.isBlank()) return
 
