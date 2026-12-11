@@ -95,4 +95,14 @@ class SignalNoiseEngineTest {
         assertEquals(SignalCategory.RISK, item.category)
     }
 
+
+    @Test fun politeInstructionIsRecognizedAsAction() {
+        val item = engine.analyze("Please update the project README.", "tp-please-action", 1L).items.single()
+        assertEquals(SignalCategory.ACTION, item.category)
+    }
+
+    @Test fun politeExplanatoryPhraseIsNotMisclassifiedAsAction() {
+        val item = engine.analyze("Please note that this section describes the project architecture.", "fp-please-note", 1L).items.single()
+        assertEquals(SignalCategory.REFERENCE, item.category)
+    }
 }
