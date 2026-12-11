@@ -91,3 +91,12 @@ This file is the single location for ODIN development collaboration logs and han
 - Added regression coverage for direct negation, contractions, cannot, ordinary changed statements, same-capture isolation, and non-conflict replacements.
 - Detection remains deliberately conservative and text-based; it flags candidate contradictions for review, not verified logical contradictions. It does not silently merge or overwrite evidence.
 - Validation: Android CI triggered by commit `0630191aa26b29605bb5da577ff2b49a09463224`; awaiting unit-test and APK assembly results.
+
+
+## 2026-12-11 — Contradiction detector CI passed
+
+- Initial regression runs exposed three failures in the first hardening attempt: positive statements were not assigned a comparison signature, and negation/auxiliary normalization was incomplete.
+- Corrected the comparison to generate signatures for both positive and negative statements, then compare polarity only when normalized content matches.
+- GitHub Actions run `48819133511` for commit `0630191aa26b29605bb5da577ff2b49a09463224`: unit tests passed, debug APK assembly passed, and artifact upload passed.
+- Retrieved and inspected the APK artifact. It contains `app-debug.apk` (2,867,787 bytes), SHA-256 `0cecf5c80b809bf16a21849c2d7efd09775926b5372896c8516c089e57dc2143`.
+- This validates the detector changes on that commit. The APK remains a debug build and has not been installed or tested on a physical tablet.
