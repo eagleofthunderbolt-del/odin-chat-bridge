@@ -186,3 +186,13 @@ This file is the single location for ODIN development collaboration logs and han
 - Added a regression test proving that “Subscribe now for ODIN updates” remains noise even when ODIN is pinned.
 - Source commit: `c37d26bb76ad8ca0fa984f451d5f96fe3dcb7ad7`; test commit: `b02b35467e84d3027c30f426f2285a5247a8c068`.
 - Android CI has been triggered; validation is pending. No APK readiness or device testing is claimed.
+
+
+## 2026-12-11 — Signal false-positive and pinned-noise fixes validated
+
+- Rechecked the current collaboration history before continuing.
+- GitHub Actions runs `48821478874` (classifier false-positive reduction), `48821483190` (regression tests), `48821534070` (specification update), and `48821539107` (log update) completed successfully.
+- Follow-up pinned-topic isolation commits `c37d26bb76ad8ca0fa984f451d5f96fe3dcb7ad7` and `b02b35467e84d3027c30f426f2285a5247a8c068` also passed unit tests, debug APK assembly, and artifact upload in runs `48821718922` and `48821726042`; the log-only run `48821743780` passed as well.
+- Retrieved artifact `odin-chat-bridge-debug` from run `48821718922`, confirmed the archive contains `app-debug.apk` (2,870,187 bytes), and inspected the APK ZIP structure. APK SHA-256: `34d5a8bf5c0067402cf805334dd0197ef0cfcf0a3c6b77a345d8e8d69276296d`.
+- This is a CI-validated debug APK, not a release-signed package. Physical installation and runtime behavior on the Galaxy S20 and Tab A7 remain unverified.
+- Classifier precision/recall is not yet quantified; the regression tests cover selected examples, not a representative labeled evaluation corpus.
