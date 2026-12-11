@@ -48,3 +48,13 @@ This file is the single location for ODIN development collaboration logs and han
 - Corrected the ranking test to avoid assuming a fixed order when two urgent categories tie.
 - Formatted evidence details for readable inspection.
 - Validation: latest Android CI run is pending; do not treat the APK as ready until tests and assembly succeed.
+
+
+## 2026-12-11 — Signal classifier CI repair
+
+- Inspected failed Android CI job logs rather than treating the failure as a generic build issue.
+- First failure was a Kotlin redeclaration: the earlier classifier duplicated the existing `SignalCategory` and `SignalCandidate` types. The duplicate implementation and overlapping legacy tests were removed in the consolidation commits.
+- The next run exposed one real unit-test failure: question punctuation was stripped during normalization before uncertainty classification, so a question could be misclassified as a reference.
+- Fixed classification to preserve the original question-mark signal separately from normalized text.
+- Fix commit: `606ddeb6fd9054a6d75ecac045fe1dd8ff37e441`.
+- Validation: CI for the fix is queued. Earlier failures are documented; no successful test/build or APK is claimed until the new run completes.
