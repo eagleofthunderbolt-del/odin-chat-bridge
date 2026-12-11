@@ -85,7 +85,9 @@ class MainActivity : Activity() {
         } ?: return
 
         transferText = incoming.replace("\u0000", "").take(MAX_TEXT_CHARS).trim()
-        SignalInboxStore.add(this, SignalNoiseEngine().analyze(transferText, "explicit_capture", System.currentTimeMillis()).items)
+        val capturedAt = System.currentTimeMillis()
+        val captureId = "explicit_capture:${java.util.UUID.randomUUID()}"
+        SignalInboxStore.add(this, SignalNoiseEngine().analyze(transferText, captureId, capturedAt).items)
     }
 
     private fun reviewedText(): String = editor.text.toString().take(MAX_TEXT_CHARS).trim()
