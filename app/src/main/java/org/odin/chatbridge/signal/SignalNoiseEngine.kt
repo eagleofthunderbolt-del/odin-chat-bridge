@@ -59,9 +59,10 @@ class SignalNoiseEngine {
                 SignalCategory.NOISE -> 0
             }) + if (pinned) 4 else 0
             val urgency = when {
-                containsAny(normalized, listOf("urgent", "asap", "today", "tomorrow", "deadline", "due")) -> 5
-                category == SignalCategory.RISK -> 3
+                category == SignalCategory.DEADLINE && containsAny(normalized, listOf("urgent", "asap", "today", "tomorrow")) -> 5
                 category == SignalCategory.DEADLINE -> 4
+                category == SignalCategory.RISK && containsAny(normalized, listOf("urgent", "asap")) -> 4
+                category == SignalCategory.RISK -> 3
                 else -> 0
             }
             val summary = original.replace(Regex("\\s+"), " ").take(180)
@@ -111,15 +112,15 @@ class SignalNoiseEngine {
     private fun classify(text: String, isQuestion: Boolean): SignalCategory = when {
         text.length < 3 || containsAny(text, listOf("subscribe", "cookie settings", "all rights reserved", "skip to content")) ->
             SignalCategory.NOISE
-        containsAny(text, listOf("deadline", "due by", "due on", "by tomorrow", "by monday", "by tuesday", "by wednesday", "by thursday", "by friday", "by saturday", "by sunday")) ->
+        containsAny(text, listOf("deadline:", "deadline is", "due by", "due on", "by tomorrow", "by monday", "by tuesday", "by wednesday", "by thursday", "by friday", "by saturday", "by sunday")) ->
             SignalCategory.DEADLINE
         containsAny(text, listOf("decided", "we will use", "we'll use", "agreed to", "the decision is", "chosen option")) ->
             SignalCategory.DECISION
-        containsAny(text, listOf("blocked", "blocker", "at risk", "risk:", "failing", "failed", "cannot proceed", "won't work")) ->
+        containsAny(text, listOf("blocked", "blocker", "at risk", "risk:", "build failed", "tests failed", "deployment failed", "request failed", "cannot proceed", "won't work")) ->
             SignalCategory.RISK
         containsAny(text, listOf("changed", "updated", "replaced", "now uses", "no longer", "instead of")) ->
             SignalCategory.CHANGE
-        containsAny(text, listOf("todo:", "to do:", "action:", "please ", "need to ", "must ", "remember to ", "next step", "i will ", "we should ")) ->
+        containsAny(text, listOf("todo:", "to do:", "action:", "please ", "remember to ", "next step", "i will ", "we should ", "you must ", "we must ", "must:")) ->
             SignalCategory.ACTION
         isQuestion && !containsAny(text, listOf("what is", "who is", "where is")) -> SignalCategory.UNCERTAIN
         text.split(Regex("\\s+")).size <= 2 -> SignalCategory.UNCERTAIN
