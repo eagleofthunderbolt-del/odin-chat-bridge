@@ -23,7 +23,9 @@ data class SignalCandidate(
     val freshness: Int,
     val confidence: Double,
     val duplicateCount: Int = 1,
-    val explanation: String
+    val explanation: String,
+    val pinned: Boolean = false,
+    val dismissed: Boolean = false
 ) {
     val score: Int
         get() = relevance + novelty + urgency + freshness - ((duplicateCount - 1) * 5)
