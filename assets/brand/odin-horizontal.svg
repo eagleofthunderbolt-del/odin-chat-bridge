@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 256" role="img" aria-labelledby="title desc">
+<title>ODIN horizontal logo</title><desc>ODIN execution-core symbol and custom geometric wordmark.</desc>
+<g transform="translate(0 0)"><g fill="#111820" fill-rule="evenodd">
+<path d="M128 8 166 34V91L207 118 207 138 166 165V222L128 248 90 222V165L49 138V118L90 91V34Z M128 45 113 55V110L76 128 113 146V201L128 211 143 201V146L180 128 143 110V55Z"/>
+<path d="M128 101 155 128 128 155 101 128Z" fill="#FFFFFF"/>
+</g></g>
+<g fill="#111820" transform="translate(260 55)">
+<!-- O -->
+<path fill-rule="evenodd" d="M8 0H94Q112 0 112 18V128Q112 146 94 146H8Q-10 146 -10 128V18Q-10 0 8 0ZM20 24Q14 24 14 30V116Q14 122 20 122H82Q88 122 88 116V30Q88 24 82 24Z"/>
+<!-- D -->
+<path fill-rule="evenodd" d="M140 0H206Q258 0 258 52V94Q258 146 206 146H140ZM168 24V122H202Q230 122 230 94V52Q230 24 202 24Z"/>
+<!-- I -->
+<path d="M286 0H314V146H286Z"/>
+<!-- N -->
+<path d="M342 146V0H370L438 99V0H466V146H438L370 47V146Z"/>
+</g></svg>
