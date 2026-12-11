@@ -50,7 +50,6 @@ class BackgroundTaskWorker(context: Context, params: WorkerParameters) :
         } catch (e: Exception) {
             BackgroundTaskStore.update(applicationContext,
                 running.copy(status = "RETRYING", detail = e.message ?: "Temporary execution error"))
-            BackgroundTaskNotifier.notify(applicationContext, task.type, "Needs attention", e.message ?: "Task will retry")
             Result.retry()
         }
     }
