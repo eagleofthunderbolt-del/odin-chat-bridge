@@ -94,7 +94,10 @@ object SignalChangeDetector {
     }
 
     private fun contradictionSignature(value: String): Pair<String, Boolean>? {
+        // A leading "No," can be a conversational reply marker rather than
+        // negation of the proposition that follows it (for example, "No, it works").
         var expanded = value.lowercase(Locale.ROOT)
+            .replace(Regex("^\\s*no[,;:]\\s*"), "")
         contractionExpansions.forEach { (contracted, expandedForm) ->
             expanded = expanded.replace(Regex("\\b${Regex.escape(contracted)}\\b"), expandedForm)
         }
