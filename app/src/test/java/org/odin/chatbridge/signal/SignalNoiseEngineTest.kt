@@ -112,6 +112,16 @@ class SignalNoiseEngineTest {
     }
 
 
+    @Test fun directImperativeIsRecognizedAsAction() {
+        val item = engine.analyze("Run unit tests before merge.", "tp-imperative", 1L).items.single()
+        assertEquals(SignalCategory.ACTION, item.category)
+    }
+
+    @Test fun explanatorySentenceAboutAnActionIsNotMisclassified() {
+        val item = engine.analyze("The guide explains how to run unit tests.", "fp-imperative", 1L).items.single()
+        assertEquals(SignalCategory.REFERENCE, item.category)
+    }
+
     @Test fun politeInstructionIsRecognizedAsAction() {
         val item = engine.analyze("Please update the project README.", "tp-please-action", 1L).items.single()
         assertEquals(SignalCategory.ACTION, item.category)
