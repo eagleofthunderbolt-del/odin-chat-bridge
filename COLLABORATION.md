@@ -117,3 +117,12 @@ This file is the single location for ODIN development collaboration logs and han
 - Added tests for low-overlap database-cluster value changes and technology/storage changes.
 - Updated the signal specification to state current implementation status and explicitly document limitations: this is deterministic heuristic extraction, not a general semantic model; it does not resolve arbitrary paraphrases or prove mutual exclusivity.
 - Validation: CI triggered by source/test commits `0e4d3283` and `7430b4cd`; awaiting final workflow result. No new APK is claimed until CI completes.
+
+
+## 2026-12-11 — Structured fact comparison validation
+
+- Reviewed the collaboration log and signal/noise specification before continuing.
+- GitHub Actions run `48819742879` for source commit `105d224b6d2fa89346a8eb20d7b8d82e624b1232`: unit tests passed, debug APK assembly passed, and debug APK upload passed. At the time of this log update, GitHub was still completing job cleanup; all substantive build steps were successful.
+- The immediately preceding documentation/specification run `48819735724` also passed unit tests, APK assembly, and artifact upload.
+- The validated source now includes structured subject-relation-value comparisons for common statement forms, plus regression coverage for low-overlap value changes.
+- Limits remain explicit: deterministic heuristic extraction only; arbitrary paraphrase resolution and proof of mutual exclusivity are not supported. Physical-tablet installation and behavior remain unverified.
