@@ -82,7 +82,7 @@ class MainActivity : Activity() {
         }
         val latestTask = BackgroundWorkScheduler.getRecentTasks(this).firstOrNull()
         val taskStatus = latestTask?.let {
-            "\\nBackground task: ${it.type} | ${it.status} | attempts: ${it.attempts + if (it.status == "RUNNING") 1 else 0}"
+            "\nBackground task: ${it.type} | ${it.status} | attempts: ${it.attempts}"
         } ?: "\\nBackground task queue: idle"
         statusView.text = draftStatus + taskStatus
         if (::verifyButton.isInitialized) verifyButton.isEnabled = result == RESULT_INSERTED
