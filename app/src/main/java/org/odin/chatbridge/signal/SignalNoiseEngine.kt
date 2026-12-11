@@ -48,7 +48,7 @@ class SignalNoiseEngine {
             if (original.isEmpty()) return@mapNotNull null
             val actualStart = start + leadingTrim
             val normalized = normalize(original)
-            val category = classify(normalized)
+            val category = classify(normalized, original.endsWith('?'))
             val confidence = confidenceFor(category, normalized)
             val pinned = pinnedTerms.map(::normalize).any { it.isNotBlank() && normalized.contains(it) }
             val relevance = (when (category) {
@@ -108,7 +108,7 @@ class SignalNoiseEngine {
         )
     }
 
-    private fun classify(text: String): SignalCategory = when {
+    private fun classify(text: String, isQuestion: Boolean): SignalCategory = when {
         text.length < 3 || containsAny(text, listOf("subscribe", "cookie settings", "all rights reserved", "skip to content")) ->
             SignalCategory.NOISE
         containsAny(text, listOf("deadline", "due by", "due on", "by tomorrow", "by monday", "by tuesday", "by wednesday", "by thursday", "by friday", "by saturday", "by sunday")) ->
@@ -121,7 +121,7 @@ class SignalNoiseEngine {
             SignalCategory.CHANGE
         containsAny(text, listOf("todo:", "to do:", "action:", "please ", "need to ", "must ", "remember to ", "next step", "i will ", "we should ")) ->
             SignalCategory.ACTION
-        text.endsWith("?") && !containsAny(text, listOf("what is", "who is", "where is")) -> SignalCategory.UNCERTAIN
+        isQuestion && !containsAny(text, listOf("what is", "who is", "where is")) -> SignalCategory.UNCERTAIN
         text.split(Regex("\\s+")).size <= 2 -> SignalCategory.UNCERTAIN
         else -> SignalCategory.REFERENCE
     }
