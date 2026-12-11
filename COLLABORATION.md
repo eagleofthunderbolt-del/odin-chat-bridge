@@ -196,3 +196,14 @@ This file is the single location for ODIN development collaboration logs and han
 - Retrieved artifact `odin-chat-bridge-debug` from run `48821718922`, confirmed the archive contains `app-debug.apk` (2,870,187 bytes), and inspected the APK ZIP structure. APK SHA-256: `34d5a8bf5c0067402cf805334dd0197ef0cfcf0a3c6b77a345d8e8d69276296d`.
 - This is a CI-validated debug APK, not a release-signed package. Physical installation and runtime behavior on the Galaxy S20 and Tab A7 remain unverified.
 - Classifier precision/recall is not yet quantified; the regression tests cover selected examples, not a representative labeled evaluation corpus.
+
+
+## 2026-12-11 — Polite-request false-positive refinement
+
+- Reviewed the classifier and current signal tests before changing the rule.
+- Found that the broad substring `please ` promoted polite explanatory text (for example, “Please note that…”) to ACTION.
+- Replaced that broad cue with a bounded verb list for explicit polite requests, retaining existing TODO, next-step, and commitment cues.
+- Added regression tests: “Please update the project README” remains ACTION; “Please note that this section describes the project architecture” remains REFERENCE.
+- Source commit: `ab517ee3ea2d67efac315b07ec441dbb06191d18`; test commit: `94a438f78eafeb3ac19f30fb6f925f6244ec5c26`; specification commit: `c4a9b5a7665f4d31f0cd364676842bc2701320cf`.
+- CI is triggered by the source/test changes. Unit tests and APK assembly are pending; no new APK is claimed.
+- The rule is intentionally bounded and deterministic; unlisted request verbs may remain references until supported by regression evidence.
