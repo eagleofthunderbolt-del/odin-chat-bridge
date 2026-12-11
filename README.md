@@ -84,14 +84,23 @@ The same flow works in the opposite direction.
 - Accessing hidden ChatGPT app databases, tokens, or private endpoints.
 - Modifying the Hermes Bridge project.
 
-## Status
+## Current implementation status
 
-**Foundation scaffold committed.** The repository now contains a minimal Kotlin Android application shell, a pure Kotlin transfer state machine, and unit tests covering the core safety transitions.
+Implemented in the repository:
+- Kotlin Android app scaffold targeting Android 8.0+ (API 26+) and compile SDK 35.
+- User-triggered Accessibility Service capture via Android's accessibility button, limited to the ChatGPT package and the active visible window.
+- Review screen with selectable text, copy-to-clipboard, clear, and Android share-sheet handoff.
+- Android SEND receiver so the companion Odin installation can receive shared text.
+- Transfer state-machine source and unit tests for core safety transitions.
+- GitHub Actions workflow to run JVM unit tests and assemble a debug APK.
+- Device testing checklist for the Galaxy S20 and Galaxy Tab A7.
 
-Not yet implemented:
-- ChatGPT Accessibility Service or UI selectors.
-- Actual message capture, clipboard/paste workflow, or send verification.
-- Device-specific validation on the Galaxy S20 and Galaxy Tab A7.
-- A successful Gradle build, test run, or APK.
+Important MVP limitations:
+- This is a **manual two-device handoff**, using Android sharing / Quick Share. It is not an always-connected or automatic bridge.
+- Captured content is limited to text exposed in the currently visible accessibility tree.
+- The user must open and verify the correct destination ChatGPT conversation, paste the reviewed text, and press Send.
+- Odin does not inspect destination chat identity, modify the ChatGPT composer, or verify message delivery.
+- No APK or test result is claimed until the GitHub Actions workflow completes successfully.
+- Device compatibility and Accessibility behavior still require physical testing on both target devices.
 
-Compatibility must be validated on both devices and the installed ChatGPT app version before promising reliable UI automation.
+The app fails closed by leaving capture unavailable when the active window exposes no readable text. Disable the Accessibility Service when it is not needed.
