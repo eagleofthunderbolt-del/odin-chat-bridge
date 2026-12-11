@@ -112,3 +112,8 @@ This remains a heuristic, not a language model or general semantic understanding
 ## False-positive reduction pass (2026-12-11)
 
 The first-pass classifier now avoids treating generic discussion of deadlines, historical failures, or every occurrence of “must” as actionable signals. Deadline classification requires a more explicit due-date/deadline construction; risk classification uses clearer blocker/failure phrases; action classification favors explicit requests and next-step language. Urgency is no longer boosted merely because an unrelated reference mentions “today” or “tomorrow”. Regression tests cover these negative cases alongside explicit deadline and build-failure positives. This is a targeted precision improvement, not a measured precision/recall claim; a labeled evaluation corpus is still needed before tuning thresholds quantitatively.
+
+
+### Polite-request precision refinement (2026-12-11)
+
+The action classifier no longer treats every sentence beginning with “please” as an action. It recognizes a bounded set of explicit request verbs (for example, update, review, send, check, fix, and verify), while polite explanatory phrasing such as “Please note that…” remains reference information. Positive and negative regression tests cover both cases. This remains a deterministic phrase rule and may classify unlisted request verbs as references.
