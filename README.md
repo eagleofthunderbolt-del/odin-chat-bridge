@@ -60,3 +60,16 @@ ODIN uses Android WorkManager plus a persistent local task store. Tasks have IDs
 ## Build and device testing
 
 GitHub Actions runs JVM unit tests and assembles a debug APK. A CI pass does not replace testing on both physical target devices. Follow [DEVICE_TESTING.md](DEVICE_TESTING.md).
+
+
+## Background notifications
+
+ODIN can optionally show Android notifications when a supported background task completes or fails.
+Enable **Background notifications** in the app to opt in. On Android 13 and newer, Android
+will ask for notification permission; declining leaves notifications disabled. You can turn
+the feature off from the same button. Notifications are generated locally by ODIN and do not
+send captured chat content.
+
+The operating system may delay scheduled work due to battery and background-execution rules.
+Notifications report ODIN task outcomes only; they do not indicate whether a ChatGPT message
+was sent or delivered.
