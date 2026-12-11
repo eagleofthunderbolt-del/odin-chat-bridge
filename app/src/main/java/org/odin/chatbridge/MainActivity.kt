@@ -84,6 +84,7 @@ class MainActivity : Activity() {
         } ?: return
 
         transferText = incoming.replace("\u0000", "").take(MAX_TEXT_CHARS).trim()
+        SignalInboxStore.add(this, SignalEngine.analyze(transferText, "explicit_capture"))
     }
 
     private fun reviewedText(): String = editor.text.toString().take(MAX_TEXT_CHARS).trim()
