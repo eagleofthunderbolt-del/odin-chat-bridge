@@ -23,7 +23,7 @@ data class SignalCandidate(
 object SignalEngine {
     private val action = Regex("\\b(todo|action item|please|must|need to|should|remember to|next step|do this|implement|fix|create|build|send|review)\\b", RegexOption.IGNORE_CASE)
     private val decision = Regex("\\b(decided|decision|we will|agreed|chosen|selected|approved|rejected|the plan is)\\b", RegexOption.IGNORE_CASE)
-    private val deadline = Regex("\\b(deadline|due|by (today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|before (today|tomorrow)|\u000d?\\d{1,2}[:.]\\d{2}|\\b(today|tomorrow|next week)\\b)\\b", RegexOption.IGNORE_CASE)
+    private val deadline = Regex("\\b(deadline|due|by (today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|before (today|tomorrow)|\\d{1,2}[:.]\\d{2}|today|tomorrow|next week)\\b", RegexOption.IGNORE_CASE)
     private val risk = Regex("\\b(error|failed|failure|blocked|blocker|warning|risk|unsafe|unresponsive|stuck|timeout|crash|not working)\\b", RegexOption.IGNORE_CASE)
     private val change = Regex("\\b(updated|changed|new version|now supports|no longer|replaced|removed|added)\\b", RegexOption.IGNORE_CASE)
     private val uiNoise = Regex("^(send|stop generating|regenerate|copy|share|like|dislike|edit message|new chat|chatgpt)$", RegexOption.IGNORE_CASE)
