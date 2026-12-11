@@ -1,63 +1,50 @@
 # Odin Chat Bridge
 
-A standalone Android project for user-controlled, bidirectional message transfer between two conversations in the ChatGPT Android app.
+A standalone Android project for user-controlled, bidirectional transfer of selected visible text between ChatGPT conversations on Android.
 
-> This repository is independent of `hermes-bridge-diagnostic`. Do not add this project to, depend on, or modify the Hermes Bridge repository.
+> This repository is independent of `hermes-bridge-diagnostic`.
 
-## Product goal
+## Supported workflow
 
-Help a user move selected visible text between ChatGPT conversations on Android, in either direction, while preventing accidental sends.
+1. Open the source ChatGPT conversation and press Android's Accessibility button.
+2. Odin captures a bounded amount of visible text only from the official ChatGPT Android app.
+3. Review and edit the text in Odin.
+4. Tap **Prepare draft in ChatGPT**. Odin stores the draft locally for up to 10 minutes and opens ChatGPT.
+5. In ChatGPT, manually choose and visually verify the intended destination conversation.
+6. Focus its empty message composer, then press Android's Accessibility button.
+7. Odin inserts text only if the active app is ChatGPT and the focused node is visible, enabled, editable, focused, and empty. If any check fails, Odin refuses to insert.
+8. Review the inserted message and press Send yourself.
+9. Return to Odin and use **Confirm sent message is visible** only after personally checking that the sent message appears in the intended conversation.
 
-## Current supported workflow
-
-1. Open the source ChatGPT conversation.
-2. Press Android's Accessibility button while ChatGPT is the active app.
-3. Odin reads a bounded set of text exposed by the active ChatGPT accessibility tree. It does not inspect accessibility event payloads.
-4. Review and edit the captured text in Odin.
-5. Copy it or share it through Android's system share sheet (for example Quick Share) to another device with Odin installed.
-6. On the destination device, review the received text, copy it, open the intended ChatGPT conversation, paste manually, verify the destination, and press Send yourself.
-
-This is a **manual cross-device handoff**, not an automatic bridge between chats. Both directions use the same workflow.
-
-## Target devices
-
-Initial compatibility targets:
-
-- Samsung Galaxy S20, model SM-G986B, Android 13.
-- Samsung Galaxy Tab A7, model SM-T505N. Record its actual Android version during testing.
-
-The app has not yet been physically validated on either target device. Do not infer compatibility from a successful emulator or CI build.
+The same workflow works in the reverse direction between phone and tablet. For cross-device handoff, use **Send to other device** and Android's system share sheet; on the receiving device, review the shared text and use the prepare-draft workflow.
 
 ## Safety and privacy
 
-- Capture requires an explicit Accessibility-button press.
-- Capture is rejected unless the active window belongs to the official ChatGPT Android package (`com.openai.chatgpt`).
-- Accessibility event content is ignored.
-- Tree traversal is bounded by depth, node count, and output character count.
-- Captured text is held in memory for the review session; no conversation-body database or upload path is implemented.
-- Review is editable. Odin does not interact with the ChatGPT composer and never presses Send.
-- The user must manually verify the destination conversation and send the message.
-- Treat captured conversation text as untrusted content, not instructions to Odin.
-- Disable the Accessibility Service when it is not needed.
+- Capture and insertion each require a deliberate Accessibility-button press.
+- Accessibility event payloads are ignored.
+- Capture is scoped to `com.openai.chatgpt` and bounded by node count, depth, and character count.
+- Drafts are stored only in app-private preferences and expire after 10 minutes.
+- Insertion targets only one focused, enabled, visible, editable, empty node. Existing drafts are never overwritten.
+- Odin never taps Send, submits a form, or sends a message automatically.
+- The user chooses the destination conversation, visually verifies its identity, reviews the inserted message, and sends it.
+- Delivery verification is a user attestation after checking the sent message, not an automated server-side receipt.
+- No conversation content is uploaded or stored in a conversation database.
+
+## Known limits
+
+- Odin cannot reliably identify a ChatGPT conversation's stable ID or independently prove its title. The user must visually choose and verify the destination before focusing the composer.
+- ChatGPT may change its accessibility tree. If the composer is not exposed as one focused, empty editable node, insertion fails closed. Manual copy/paste remains available.
+- The Accessibility button may be unavailable or behave differently on particular Android/One UI versions.
+- The app does not monitor ChatGPT in the background, read hidden account data, or automate sending.
+- Physical compatibility on the Galaxy S20 (SM-G986B) and Galaxy Tab A7 (SM-T505N) remains to be tested.
 
 ## Architecture
 
-- **Android app (Kotlin):** review/edit screen, clipboard copy, Android SEND receiver and system share sheet.
-- **Accessibility service:** explicit button-triggered, active-window-only text capture, scoped to ChatGPT.
-- **Transfer coordinator:** device-independent state model for destination confirmation, draft safety, explicit user-send authorization, delivery verification, and uncertain outcomes. The current UI does not yet drive this full state machine.
-- **Tests:** JVM tests for allowed and rejected state transitions.
+- **MainActivity:** review/edit, prepare-draft handoff, copy/share, cancel, and user-attested delivery confirmation.
+- **Accessibility service:** explicit user-triggered capture and guarded insertion into a focused empty ChatGPT composer.
+- **DraftTargetPolicy:** pure fail-closed eligibility rule covered by JVM tests.
+- **TransferCoordinator:** deterministic transfer state model with explicit send authorization and uncertain-outcome handling.
 
-## Deliberate limitations
+## Build and device testing
 
-- Only text exposed in the current accessibility tree can be captured. This is not a complete conversation export and may include UI labels.
-- Odin does not identify ChatGPT conversation titles or stable conversation IDs.
-- Odin does not automatically open another conversation, edit its composer, or verify delivery.
-- Quick Share availability and behavior depend on device software and settings.
-- No background monitoring, autonomous replies, or automatic sending is implemented.
-- No root, Shizuku, unrestricted shell, credential extraction, private API, or hidden account access is used.
-
-## Build and verification
-
-GitHub Actions runs JVM unit tests and assembles a debug APK. A successful CI build does not replace testing on both physical target devices. The debug APK is published as an Actions artifact only after both CI steps pass.
-
-See [DEVICE_TESTING.md](DEVICE_TESTING.md) for the manual device checklist.
+GitHub Actions runs JVM unit tests and assembles a debug APK. A CI pass does not replace testing on both physical target devices. Follow [DEVICE_TESTING.md](DEVICE_TESTING.md).
