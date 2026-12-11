@@ -27,7 +27,7 @@ class SignalNoiseEngineTest {
 
     @Test fun groupsExactDuplicatesWithoutLosingCount() {
         val result = engine.analyze(
-            "Decision: use local storage.\\nDecision: use local storage.", "capture-3", 789L
+            "Decision: use local storage.\nDecision: use local storage.", "capture-3", 789L
         )
         assertEquals(1, result.items.size)
         assertEquals(2, result.items.single().duplicateCount)
@@ -47,7 +47,7 @@ class SignalNoiseEngineTest {
     }
 
     @Test fun blankInputProducesNoItems() {
-        assertTrue(engine.analyze("  \\n ", "empty", 1L).items.isEmpty())
+        assertTrue(engine.analyze("  \n ", "empty", 1L).items.isEmpty())
     }
 
     @Test fun uncertainQuestionIsNotPromotedAsFact() {
